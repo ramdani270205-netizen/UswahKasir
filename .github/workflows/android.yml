@@ -9,12 +9,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Extract project ZIP
-        run: |
-          unzip -o UswahKasir_Prototipe_Awal.zip
-          cd UswahKasir
-          echo "PROJECT_DIR=$GITHUB_WORKSPACE/UswahKasir" >> $GITHUB_ENV
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -22,10 +16,22 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Extract project
+        run: |
+          unzip -o UswahKasir_Prototipe_Awal.zip -d extracted
+          find extracted -name settings.gradle.kts
+
       - name: Build APK
-        run: gradle -p "$PROJECT_DIR" :app:assembleDebug
+        run: |
+          PROJECT_FILE=$(find extracted -name settings.gradle.kts | head -n 1)
+          if [ -z "$PROJECT_FILE" ]; then
+            echo "File proyek Gradle tidak ditemukan"
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$PROJECT_FILE")
+          gradle -p "$PROJECT_DIR" :app:assembleDebug
 
       - uses: actions/upload-artifact@v4
         with:
           name: UswahKasir-debug-apk
-          path: UswahKasir/app/build/outputs/apk/debug/app-debug.apk
+          path: extracted/**/app/build/outputs/apk/debug/app-debug.apk
