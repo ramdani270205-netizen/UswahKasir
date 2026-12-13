@@ -20,6 +20,10 @@ jobs:
         run: |
           unzip -o UswahKasir_Prototipe_Awal.zip -d extracted
           find extracted -name settings.gradle.kts
+      - name: Fix Java Kotlin version
+        run: |
+          FILE=$(find extracted -path '*/app/build.gradle.kts' | head -n 1)
+          sed -i 's/JavaVersion.VERSION_1_8/JavaVersion.VERSION_17/g' "$FILE"
 
       - name: Build APK
         run: |
