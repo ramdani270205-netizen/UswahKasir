@@ -2286,6 +2286,34 @@ code = code.replace(
     "@OptIn(ExperimentalMaterial3Api::class)\n@Composable\nfun EditVoucherPerdanaScreen("
 )
 
+
+# Move Edit Stok out of the dashboard and into the bottom navigation.
+replace_once(
+    '    STOK("Aksesori", Icons.Outlined.Inventory2),\n    TARIF("Laporan", Icons.Outlined.Assessment)',
+    '    STOK("Aksesori", Icons.Outlined.Inventory2),\n    EDIT_STOK("Edit Stok", Icons.Outlined.Edit),\n    TARIF("Laporan", Icons.Outlined.Assessment)',
+    "tab Edit Stok di antara Aksesori dan Laporan"
+)
+replace_once(
+    '                TabUtama.STOK -> StokAksesoriScreen(\n                    daftarBarang = daftarAksesori,\n                    onUpdateDaftar = { daftarAksesori = it }\n                )\n                TabUtama.TARIF -> LaporanHarianScreen(',
+    '                TabUtama.STOK -> StokAksesoriScreen(\n                    daftarBarang = daftarAksesori,\n                    onUpdateDaftar = { daftarAksesori = it }\n                )\n                TabUtama.EDIT_STOK -> EditVoucherPerdanaScreen(onBack = { tabAktif = TabUtama.KASIR })\n                TabUtama.TARIF -> LaporanHarianScreen(',
+    "hubungkan tab Edit Stok ke halaman pengelolaan voucher dan perdana"
+)
+replace_once(
+    '    onVoucher: () -> Unit,\n    onPerdana: () -> Unit,\n    onEditStok: () -> Unit',
+    '    onVoucher: () -> Unit,\n    onPerdana: () -> Unit',
+    "hapus callback Edit Stok dari dashboard"
+)
+replace_once(
+    '            onVoucher = { halamanKatalog = "Voucher" },\n            onPerdana = { halamanKatalog = "Kartu Perdana" },\n            onEditStok = { halamanKatalog = "Edit Stok Voucher & Perdana" }',
+    '            onVoucher = { halamanKatalog = "Voucher" },\n            onPerdana = { halamanKatalog = "Kartu Perdana" }',
+    "hapus routing Edit Stok dari dashboard"
+)
+replace_once(
+    '            ElevatedCard(onClick = onEditStok, modifier = Modifier.weight(1f).height(96.dp),\n                shape = RoundedCornerShape(17.dp), colors = CardDefaults.elevatedCardColors(containerColor = Color(0xFFECE8FF))) {\n                Column(Modifier.fillMaxSize().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally,\n                    verticalArrangement = Arrangement.Center) {\n                    Text("⚙️", style = MaterialTheme.typography.headlineSmall)\n                    Text("Edit Stok", fontWeight = FontWeight.Bold, color = Color(0xFF49377D))\n                }\n            }\n',
+    '',
+    "hapus kartu Edit Stok dari dashboard"
+)
+
 # Persist all patches, including Voucher and Kartu Perdana additions above.
 source.write_text(code, encoding="utf-8")
 print("PATCH_USWAH_VOUCHER_PERDANA_SUCCESS")
