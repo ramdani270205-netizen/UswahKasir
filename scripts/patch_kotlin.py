@@ -1173,7 +1173,7 @@ source.write_text(code, encoding="utf-8")
 print("PATCH_USWAH_TARIK_TUNAI_QURAN_HEADER_SUCCESS")
 
 
-// Dashboard header: make Al-Insyirah verse 6 the main elegant calligraphy feature.
+# Dashboard header: make Al-Insyirah verse 6 the main elegant calligraphy feature.
 replace_once(
 '''                            Text(
                                 "UswahKasir",
