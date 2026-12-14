@@ -2276,6 +2276,16 @@ fun DashboardUswah(''',
 )
 
 
+# Opt in to the Material 3 experimental APIs used by the new screens.
+code = code.replace(
+    "@Composable\nfun KatalogOperatorScreen(",
+    "@OptIn(ExperimentalMaterial3Api::class)\n@Composable\nfun KatalogOperatorScreen("
+)
+code = code.replace(
+    "@Composable\nfun EditVoucherPerdanaScreen(",
+    "@OptIn(ExperimentalMaterial3Api::class)\n@Composable\nfun EditVoucherPerdanaScreen("
+)
+
 # Persist all patches, including Voucher and Kartu Perdana additions above.
 source.write_text(code, encoding="utf-8")
 print("PATCH_USWAH_VOUCHER_PERDANA_SUCCESS")
