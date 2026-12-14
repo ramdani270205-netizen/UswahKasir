@@ -1038,3 +1038,89 @@ replace_once(
     'RentangAdminUi(1, 1_000, 99_999, 2_000),\n        RentangAdminUi(2, 100_000, 350_000, 3_000),',
     "tarif ewallet dan tarik tunai nominal 100 ribu"
 )
+
+
+# FIX #48: Replace the actual Kasir service dropdown with visible tappable service cards.
+start = code.index('            ExposedDropdownMenuBox(\\n                expanded = expandedLayanan,')
+end = code.index('\\n\\n            if (layananDipilih != JenisLayanan.AKSESORI)', start)
+service_buttons = '''            Text(
+                "Pilih Layanan Kasir",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+            JenisLayanan.entries.chunked(2).forEach { barisLayanan ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    barisLayanan.forEach { layanan ->
+                        val terpilih = layananDipilih == layanan
+                        ElevatedCard(
+                            onClick = {
+                                layananDipilih = layanan
+                                aplikasiDipilih = when (layanan) {
+                                    JenisLayanan.TOP_UP_EWALLET -> "DANA"
+                                    JenisLayanan.TRANSFER_BANK -> "BCA"
+                                    JenisLayanan.TARIK_TUNAI -> "Bukalapak"
+                                    JenisLayanan.PULSA, JenisLayanan.TOKEN -> "Bukalapak"
+                                    JenisLayanan.AKSESORI -> aplikasiDipilih
+                                }
+                            },
+                            modifier = Modifier.weight(1f).height(88.dp),
+                            shape = RoundedCornerShape(16.dp),
+                            colors = CardDefaults.elevatedCardColors(
+                                containerColor = if (terpilih) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface
+                            )
+                        ) {
+                            Column(
+                                modifier = Modifier.fillMaxSize().padding(10.dp),
+                                verticalArrangement = Arrangement.Center,
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    when (layanan) {
+                                        JenisLayanan.TOP_UP_EWALLET -> "💳"
+                                        JenisLayanan.TRANSFER_BANK -> "🏦"
+                                        JenisLayanan.TARIK_TUNAI -> "💵"
+                                        JenisLayanan.PULSA -> "📱"
+                                        JenisLayanan.TOKEN -> "⚡"
+                                        JenisLayanan.AKSESORI -> "🎧"
+                                    },
+                                    style = MaterialTheme.typography.titleLarge
+                                )
+                                Text(
+                                    layanan.label,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = if (terpilih) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (terpilih) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                )
+                            }
+                        }
+                    }
+                    if (barisLayanan.size == 1) Spacer(Modifier.weight(1f))
+                }
+            }'''
+code = code[:start] + service_buttons + code[end:]
+
+# Set provider choices by service, while retaining the provider dropdown itself.
+old_provider = '''                        val pilihanAplikasi = if (layananDipilih == JenisLayanan.PULSA || layananDipilih == JenisLayanan.TOKEN) {
+                        listOf("Bukalapak", "Propana")
+                    } else daftarAplikasi
+                    pilihanAplikasi.forEach { app ->'''
+new_provider = '''                        val pilihanAplikasi = when (layananDipilih) {
+                            JenisLayanan.TOP_UP_EWALLET -> listOf("DANA", "GoPay", "OVO", "ShopeePay", "LinkAja", "AstraPay", "iSaku", "Sakuku", "DOKU Wallet", "MotionPay")
+                            JenisLayanan.TRANSFER_BANK -> listOf("BCA", "BRI", "BNI", "Mandiri", "BTN", "CIMB Niaga", "Danamon", "PermataBank", "BSI", "SeaBank", "Bank Jago", "Bank Neo")
+                            JenisLayanan.TARIK_TUNAI -> listOf("Bukalapak", "Propana", "DANA", "GoPay", "OVO", "ShopeePay", "LinkAja", "BCA", "BRI", "BNI", "Mandiri", "SeaBank", "Bank Jago", "BSI")
+                            JenisLayanan.PULSA, JenisLayanan.TOKEN -> listOf("Bukalapak", "Propana")
+                            JenisLayanan.AKSESORI -> emptyList()
+                        }
+                        pilihanAplikasi.forEach { app ->'''
+if old_provider in code:
+    code = code.replace(old_provider, new_provider, 1)
+else:
+    raise SystemExit("Patch provider choices failed: block not found")
+
+code = code.replace('var aplikasiDipilih by remember { mutableStateOf(daftarAplikasi.first()) }','var aplikasiDipilih by remember { mutableStateOf("DANA") }',1)
+source.write_text(code, encoding="utf-8")
+print("PATCH_USWAH_KASIR_SERVICE_BUTTONS_SUCCESS")
