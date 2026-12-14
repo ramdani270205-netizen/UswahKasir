@@ -2880,7 +2880,7 @@ replace_once(
 source.write_text(code, encoding="utf-8")
 print("PATCH_USWAH_MENU_KALIGRAFI_SUCCESS")
 
-// Posisikan kaligrafi pada header paling atas, sebelum judul setiap menu.
+# Posisikan kaligrafi pada header paling atas, sebelum judul setiap menu.
 replace_once(
     'TopAppBar(title = { Text(jenis, fontWeight = FontWeight.Bold) },',
     'TopAppBar(title = { Column(horizontalAlignment = Alignment.Start) { HeaderAyatMenu(); Text(jenis, fontWeight = FontWeight.Bold) } },',
@@ -2917,7 +2917,7 @@ replace_once(
     "kaligrafi di atas judul laporan"
 )
 
-// Hapus kaligrafi yang sebelumnya berada di bawah TopAppBar.
+# Hapus kaligrafi yang sebelumnya berada di bawah TopAppBar.
 replace_once(
     '''        ) {
             HeaderAyatMenu()
