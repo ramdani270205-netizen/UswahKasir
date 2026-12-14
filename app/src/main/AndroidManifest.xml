@@ -4,6 +4,8 @@
     <application
         android:allowBackup="true"
         android:label="UswahKasir"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true">
 
         <activity
