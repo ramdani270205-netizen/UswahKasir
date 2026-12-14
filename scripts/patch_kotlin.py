@@ -1042,24 +1042,5 @@ replace_once(
 
 # Service cards are already created by the replace_once patch above.
 
-# Set provider choices by service, while retaining the provider dropdown itself.
-old_provider = '''                        val pilihanAplikasi = if (layananDipilih == JenisLayanan.PULSA || layananDipilih == JenisLayanan.TOKEN) {
-                        listOf("Bukalapak", "Propana")
-                    } else daftarAplikasi
-                    pilihanAplikasi.forEach { app ->'''
-new_provider = '''                        val pilihanAplikasi = when (layananDipilih) {
-                            JenisLayanan.TOP_UP_EWALLET -> listOf("DANA", "GoPay", "OVO", "ShopeePay", "LinkAja", "AstraPay", "iSaku", "Sakuku", "DOKU Wallet", "MotionPay")
-                            JenisLayanan.TRANSFER_BANK -> listOf("BCA", "BRI", "BNI", "Mandiri", "BTN", "CIMB Niaga", "Danamon", "PermataBank", "BSI", "SeaBank", "Bank Jago", "Bank Neo")
-                            JenisLayanan.TARIK_TUNAI -> listOf("Bukalapak", "Propana", "DANA", "GoPay", "OVO", "ShopeePay", "LinkAja", "BCA", "BRI", "BNI", "Mandiri", "SeaBank", "Bank Jago", "BSI")
-                            JenisLayanan.PULSA, JenisLayanan.TOKEN -> listOf("Bukalapak", "Propana")
-                            JenisLayanan.AKSESORI -> emptyList()
-                        }
-                        pilihanAplikasi.forEach { app ->'''
-if old_provider in code:
-    code = code.replace(old_provider, new_provider, 1)
-else:
-    raise SystemExit("Patch provider choices failed: block not found")
-
-code = code.replace('var aplikasiDipilih by remember { mutableStateOf(daftarAplikasi.first()) }','var aplikasiDipilih by remember { mutableStateOf("DANA") }',1)
 source.write_text(code, encoding="utf-8")
 print("PATCH_USWAH_KASIR_SERVICE_BUTTONS_SUCCESS")
