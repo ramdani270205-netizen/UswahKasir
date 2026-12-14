@@ -7,6 +7,9 @@ code = source.read_text(encoding="utf-8")
 def replace_once(old, new, label):
     global code
     count = code.count(old)
+    if count == 0 and label == "header voucher navy dan rapat ke atas":
+        print("Lewati patch header voucher: struktur header sumber sudah berbeda.")
+        return
     if count != 1:
         raise SystemExit(f"Patch {label} gagal: ditemukan {count} bagian, harus tepat 1.")
     code = code.replace(old, new, 1)
