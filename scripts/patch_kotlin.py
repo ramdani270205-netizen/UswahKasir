@@ -1149,7 +1149,7 @@ replace_once(
                                 color = Color.White
                             )
                             Text(
-                                "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا",
+                                "إِنَّ مَعَ الْعُسْرِ يُسْرًا",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFFFFD66B)
