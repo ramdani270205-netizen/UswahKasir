@@ -2049,3 +2049,228 @@ replace_once(
 )
 source.write_text(code, encoding="utf-8")
 print("PATCH_USWAH_TARIK_TUNAI_DETAIL_SUCCESS")
+
+
+# Voucher / starter-pack navigation and layout preview.
+replace_once(
+'''fun DashboardUswah(
+    riwayat: List<TransaksiKasir>,
+    onPilihLayanan: (JenisLayanan) -> Unit,
+    onRiwayat: () -> Unit,
+    onLaporan: () -> Unit
+)''',
+'''fun DashboardUswah(
+    riwayat: List<TransaksiKasir>,
+    onPilihLayanan: (JenisLayanan) -> Unit,
+    onRiwayat: () -> Unit,
+    onLaporan: () -> Unit,
+    onVoucher: () -> Unit,
+    onPerdana: () -> Unit,
+    onEditStok: () -> Unit
+)''',
+"dashboard callbacks voucher perdana"
+)
+replace_once(
+'''            onRiwayat = { onNavigateTab(TabUtama.RIWAYAT) },
+            onLaporan = { onNavigateTab(TabUtama.TARIF) }
+        )''',
+'''            onRiwayat = { onNavigateTab(TabUtama.RIWAYAT) },
+            onLaporan = { onNavigateTab(TabUtama.TARIF) },
+            onVoucher = { halamanKatalog = "Voucher" },
+            onPerdana = { halamanKatalog = "Kartu Perdana" },
+            onEditStok = { halamanKatalog = "Edit Stok Voucher & Perdana" }
+        )''',
+"hubungkan dashboard ke menu voucher perdana"
+)
+replace_once(
+'''    var tampilkanBeranda by remember { mutableStateOf(true) }
+    BackHandler(enabled = !tampilkanBeranda) { tampilkanBeranda = true }''',
+'''    var tampilkanBeranda by remember { mutableStateOf(true) }
+    var halamanKatalog by remember { mutableStateOf<String?>(null) }
+    BackHandler(enabled = !tampilkanBeranda || halamanKatalog != null) {
+        if (halamanKatalog != null) halamanKatalog = null else tampilkanBeranda = true
+    }''',
+"back katalog voucher perdana"
+)
+replace_once(
+'''    if (tampilkanBeranda) {
+        DashboardUswah(''',
+'''    if (halamanKatalog != null) {
+        when (halamanKatalog) {
+            "Voucher" -> KatalogOperatorScreen("Voucher", onBack = { halamanKatalog = null })
+            "Kartu Perdana" -> KatalogOperatorScreen("Kartu Perdana", onBack = { halamanKatalog = null })
+            else -> EditVoucherPerdanaScreen(onBack = { halamanKatalog = null })
+        }
+        return
+    }
+    if (tampilkanBeranda) {
+        DashboardUswah(''',
+"tampilkan halaman voucher perdana"
+)
+replace_once(
+'''        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Text("Aktivitas Transaksi Terbaru",''',
+'''        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+            ElevatedCard(onClick = onVoucher, modifier = Modifier.weight(1f).height(96.dp),
+                shape = RoundedCornerShape(17.dp), colors = CardDefaults.elevatedCardColors(containerColor = Color(0xFFFFF0D9))) {
+                Column(Modifier.fillMaxSize().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center) {
+                    Text("🎟️", style = MaterialTheme.typography.headlineSmall)
+                    Text("Voucher", fontWeight = FontWeight.Bold, color = Color(0xFF6C4A12))
+                }
+            }
+            ElevatedCard(onClick = onPerdana, modifier = Modifier.weight(1f).height(96.dp),
+                shape = RoundedCornerShape(17.dp), colors = CardDefaults.elevatedCardColors(containerColor = Color(0xFFE2F4FF))) {
+                Column(Modifier.fillMaxSize().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center) {
+                    Text("📦", style = MaterialTheme.typography.headlineSmall)
+                    Text("Kartu Perdana", fontWeight = FontWeight.Bold, color = Color(0xFF174D70))
+                }
+            }
+            ElevatedCard(onClick = onEditStok, modifier = Modifier.weight(1f).height(96.dp),
+                shape = RoundedCornerShape(17.dp), colors = CardDefaults.elevatedCardColors(containerColor = Color(0xFFECE8FF))) {
+                Column(Modifier.fillMaxSize().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center) {
+                    Text("⚙️", style = MaterialTheme.typography.headlineSmall)
+                    Text("Edit Stok", fontWeight = FontWeight.Bold, color = Color(0xFF49377D))
+                }
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Text("Aktivitas Transaksi Terbaru",''',
+"tambah tombol voucher perdana edit stok"
+)
+replace_once(
+'''@Composable
+fun DashboardUswah(''',
+'''@Composable
+fun KatalogOperatorScreen(jenis: String, onBack: () -> Unit) {
+    val operator = listOf(
+        Triple("Telkomsel", "T", Color(0xFFE53935)),
+        Triple("Indosat", "IM3", Color(0xFFFFB300)),
+        Triple("XL", "XL", Color(0xFF1976D2)),
+        Triple("AXIS", "AXIS", Color(0xFF673AB7)),
+        Triple("Tri", "3", Color(0xFF512DA8)),
+        Triple("Smartfren", "SF", Color(0xFFD32F2F))
+    )
+    val kuota = listOf("1 GB", "2 GB", "3 GB", "5 GB", "7 GB", "10 GB", "15 GB", "20 GB", "25 GB", "30 GB")
+    var dipilih by remember { mutableStateOf<String?>(null) }
+    var kuotaDipilih by remember { mutableStateOf<String?>(null) }
+    Scaffold(topBar = {
+        TopAppBar(title = { Text(jenis, fontWeight = FontWeight.Bold) },
+            navigationIcon = { TextButton(onClick = onBack) { Text("‹ Kembali") } })
+    }) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(13.dp)) {
+            Text("PILIH OPERATOR", fontWeight = FontWeight.ExtraBold, color = Color(0xFF17345F))
+            operator.chunked(3).forEach { baris ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    baris.forEach { op ->
+                        ElevatedCard(onClick = { dipilih = op.first; kuotaDipilih = null },
+                            modifier = Modifier.weight(1f).height(100.dp), shape = RoundedCornerShape(16.dp),
+                            colors = CardDefaults.elevatedCardColors(containerColor =
+                                if (dipilih == op.first) Color(0xFFDCEAFF) else Color.White)) {
+                            Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center) {
+                                Surface(shape = CircleShape, color = op.third, modifier = Modifier.size(42.dp)) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Text(op.second, color = Color.White, fontWeight = FontWeight.ExtraBold)
+                                    }
+                                }
+                                Text(op.first, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
+                            }
+                        }
+                    }
+                }
+            }
+            if (dipilih != null) {
+                HorizontalDivider()
+                Text(dipilih + " • Pilihan Kuota", fontWeight = FontWeight.ExtraBold,
+                    style = MaterialTheme.typography.titleMedium, color = Color(0xFF17345F))
+                Text("Contoh layout. Daftar paket akhir akan mengikuti stok yang diatur.",
+                    style = MaterialTheme.typography.bodySmall, color = Color(0xFF64748B))
+                kuota.chunked(2).forEach { baris ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        baris.forEach { q ->
+                            FilterChip(selected = kuotaDipilih == q, onClick = { kuotaDipilih = q },
+                                label = { Text(q) }, modifier = Modifier.weight(1f))
+                        }
+                    }
+                }
+                if (kuotaDipilih != null) {
+                    Surface(color = Color(0xFFE2F7EF), shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth()) {
+                        Text("Dipilih: " + dipilih + " • " + kuotaDipilih,
+                            modifier = Modifier.padding(14.dp), color = Color(0xFF08745D), fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun EditVoucherPerdanaScreen(onBack: () -> Unit) {
+    var tab by remember { mutableStateOf("Voucher") }
+    var showForm by remember { mutableStateOf(false) }
+    var operator by remember { mutableStateOf("Telkomsel") }
+    var nama by remember { mutableStateOf("") }
+    var kuota by remember { mutableStateOf("") }
+    var modal by remember { mutableStateOf("") }
+    var jual by remember { mutableStateOf("") }
+    var stok by remember { mutableStateOf("") }
+    Scaffold(topBar = {
+        TopAppBar(title = { Text("Edit Voucher & Perdana", fontWeight = FontWeight.Bold) },
+            navigationIcon = { TextButton(onClick = onBack) { Text("‹ Kembali") } })
+    }) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(selected = tab == "Voucher", onClick = { tab = "Voucher" }, label = { Text("Voucher") })
+                FilterChip(selected = tab == "Kartu Perdana", onClick = { tab = "Kartu Perdana" }, label = { Text("Kartu Perdana") })
+            }
+            Text("Kelola nama produk, operator, harga modal, harga jual, dan stok.",
+                style = MaterialTheme.typography.bodySmall, color = Color(0xFF64748B))
+            Button(onClick = { showForm = true }, modifier = Modifier.fillMaxWidth()) { Text("+ Tambah " + tab) }
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text("📦", style = MaterialTheme.typography.displaySmall)
+                    Text("Belum ada " + tab.lowercase() + ".", fontWeight = FontWeight.Bold)
+                    Text("Produk yang ditambahkan akan tampil di daftar stok.",
+                        style = MaterialTheme.typography.bodySmall, color = Color(0xFF64748B))
+                }
+            }
+        }
+    }
+    if (showForm) {
+        AlertDialog(onDismissRequest = { showForm = false }, title = { Text("Tambah " + tab) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    var expanded by remember { mutableStateOf(false) }
+                    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = !expanded }) {
+                        OutlinedTextField(value = operator, onValueChange = {}, readOnly = true,
+                            label = { Text("Operator") },
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                            modifier = Modifier.menuAnchor().fillMaxWidth())
+                        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                            listOf("Telkomsel", "Indosat", "XL", "AXIS", "Tri", "Smartfren").forEach { op ->
+                                DropdownMenuItem(text = { Text(op) }, onClick = { operator = op; expanded = false })
+                            }
+                        }
+                    }
+                    OutlinedTextField(value = nama, onValueChange = { nama = it }, label = { Text("Nama Produk") })
+                    OutlinedTextField(value = kuota, onValueChange = { kuota = it }, label = { Text("Nominal / Kuota") })
+                    OutlinedTextField(value = modal, onValueChange = { modal = it.filter(Char::isDigit) }, label = { Text("Harga Modal (Rp)") })
+                    OutlinedTextField(value = jual, onValueChange = { jual = it.filter(Char::isDigit) }, label = { Text("Harga Jual (Rp)") })
+                    OutlinedTextField(value = stok, onValueChange = { stok = it.filter(Char::isDigit) }, label = { Text("Stok Awal") })
+                }
+            },
+            confirmButton = { TextButton(onClick = { showForm = false }) { Text("Simpan") } },
+            dismissButton = { TextButton(onClick = { showForm = false }) { Text("Batal") } }
+        )
+    }
+}
+
+@Composable
+fun DashboardUswah(''',
+"buat layar katalog operator dan form edit stok"
+)
