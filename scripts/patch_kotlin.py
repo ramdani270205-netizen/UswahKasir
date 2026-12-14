@@ -551,7 +551,7 @@ source.write_text(code, encoding="utf-8")
 print("PATCH_USWAH_PERSISTENCE_AND_EDIT_SUCCESS")
 
 
-// Perbaikan lanjutan berdasarkan masukan penggunaan aplikasi.
+# Perbaikan lanjutan berdasarkan masukan penggunaan aplikasi.
 replace_once(
     '                TabUtama.RIWAYAT -> RiwayatScreen(\n                    riwayat = riwayatTransaksi,\n                    onHapusSemua = { riwayatTransaksi = emptyList() }\n                )',
     '                TabUtama.RIWAYAT -> RiwayatScreen(riwayat = riwayatTransaksi)',
@@ -761,7 +761,7 @@ print("PATCH_USWAH_FEEDBACK_SUCCESS")
 
 replace_once(
     'import androidx.compose.foundation.shape.RoundedCornerShape',
-    'import androidx.compose.foundation.shape.RoundedCornerShape\\nimport androidx.compose.foundation.shape.CircleShape',
+    'import androidx.compose.foundation.shape.RoundedCornerShape\nimport androidx.compose.foundation.shape.CircleShape',
     'import bentuk lingkaran untuk banner top up'
 )
 source.write_text(code, encoding="utf-8")
