@@ -1273,8 +1273,15 @@ replace_once(
 replace_once(
 '''    Scaffold(
         topBar = {
-            TopAppBar(''',
+            TopAppBar(
+                title = {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                        shape = RoundedCornerShape(18.dp),
+                        color = Color(0xFF102B59)
+                    )''',
 '''    if (tampilkanBeranda) {
+        DashboardUswah(
         DashboardUswah(
             riwayat = riwayat,
             onPilihLayanan = { layanan ->
