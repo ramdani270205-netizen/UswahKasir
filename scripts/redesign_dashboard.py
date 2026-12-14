@@ -261,3 +261,108 @@ fun DashboardUswah(
 code = code[:start] + replacement + code[end:]
 source.write_text(code, encoding="utf-8")
 print("USWAH_GEMINI_DASHBOARD_REDESIGN_SUCCESS")
+
+
+# Migrasi dashboard ke HTML/CSS/JavaScript melalui Android WebView.
+# Logika transaksi, penyimpanan, dan halaman native tetap dipertahankan selama migrasi bertahap.
+for old_import, new_import in [
+    ("import android.os.Bundle", "import android.os.Bundle\nimport android.os.Handler\nimport android.os.Looper\nimport android.webkit.JavascriptInterface\nimport android.webkit.WebView\nimport android.webkit.WebViewClient"),
+    ("import androidx.compose.ui.platform.LocalContext", "import androidx.compose.ui.platform.LocalContext\nimport androidx.compose.ui.viewinterop.AndroidView")
+]:
+    if new_import not in code:
+        if old_import not in code:
+            raise SystemExit(f"Import anchor not found: {old_import}")
+        code = code.replace(old_import, new_import, 1)
+
+html_dashboard = r'''@Composable
+fun DashboardUswah(
+    riwayat: List<TransaksiKasir>,
+    onPilihLayanan: (JenisLayanan) -> Unit,
+    onRiwayat: () -> Unit,
+    onLaporan: () -> Unit,
+    onVoucher: () -> Unit,
+    onPerdana: () -> Unit
+) {
+    val hariIni = SimpleDateFormat("dd/MM/yyyy", Locale("in", "ID")).format(Date())
+    val transaksiHariIni = riwayat.filter { it.waktu.startsWith(hariIni) }
+    val payload = remember(riwayat, hariIni) {
+        JSONObject().apply {
+            put("date", hariIni)
+            put("count", transaksiHariIni.size)
+            put("profit", transaksiHariIni.sumOf { it.biayaAdminAtauLaba })
+            put("items", JSONArray().apply {
+                riwayat.take(3).forEach { trx ->
+                    put(JSONObject().apply {
+                        put("name", trx.layanan)
+                        put("detail", trx.detail)
+                        put("time", trx.waktu)
+                        put("amount", trx.totalBayar)
+                    })
+                }
+            })
+        }.toString()
+    }
+    var pageReady by remember { mutableStateOf(false) }
+
+    AndroidView(
+        modifier = Modifier.fillMaxSize(),
+        factory = { viewContext ->
+            WebView(viewContext).apply {
+                setBackgroundColor(android.graphics.Color.rgb(245, 247, 251))
+                settings.javaScriptEnabled = true
+                settings.domStorageEnabled = true
+                settings.cacheMode = android.webkit.WebSettings.LOAD_DEFAULT
+                isVerticalScrollBarEnabled = false
+                overScrollMode = android.view.View.OVER_SCROLL_NEVER
+                addJavascriptInterface(object {
+                    @JavascriptInterface
+                    fun pilihLayanan(key: String) {
+                        Handler(Looper.getMainLooper()).post {
+                            val layanan = when (key) {
+                                "PULSA" -> JenisLayanan.PULSA
+                                "TOP_UP_EWALLET" -> JenisLayanan.TOP_UP_EWALLET
+                                "TARIK_TUNAI" -> JenisLayanan.TARIK_TUNAI
+                                "TOKEN" -> JenisLayanan.TOKEN
+                                "AKSESORI" -> JenisLayanan.AKSESORI
+                                "TRANSFER_BANK" -> JenisLayanan.TRANSFER_BANK
+                                else -> null
+                            }
+                            layanan?.let(onPilihLayanan)
+                        }
+                    }
+
+                    @JavascriptInterface
+                    fun bukaHalaman(key: String) {
+                        Handler(Looper.getMainLooper()).post {
+                            when (key) {
+                                "riwayat" -> onRiwayat()
+                                "laporan" -> onLaporan()
+                                "voucher" -> onVoucher()
+                                "perdana" -> onPerdana()
+                            }
+                        }
+                    }
+                }, "UswahAndroid")
+                webViewClient = object : WebViewClient() {
+                    override fun onPageFinished(view: WebView, url: String) {
+                        pageReady = true
+                        view.evaluateJavascript("window.updateUswahDashboard($payload);", null)
+                    }
+                }
+                loadUrl("file:///android_asset/index.html")
+            }
+        },
+        update = { webView ->
+            if (pageReady) {
+                webView.evaluateJavascript("window.updateUswahDashboard($payload);", null)
+            }
+        }
+    )
+}
+'''
+
+start = code.index("@Composable\nfun DashboardUswah(")
+end = code.index("\n@OptIn(ExperimentalMaterial3Api::class)\n@Composable\nfun KasirScreen(", start)
+code = code[:start] + html_dashboard + code[end:]
+source.write_text(code, encoding="utf-8")
+print("USWAH_HTML_WEBVIEW_DASHBOARD_SUCCESS")
