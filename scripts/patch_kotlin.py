@@ -1040,68 +1040,7 @@ replace_once(
 )
 
 
-# FIX #48: Replace the actual Kasir service dropdown with visible tappable service cards.
-start = code.index("            ExposedDropdownMenuBox(" + chr(10) + "                expanded = expandedLayanan,")
-end = code.index(chr(10) + chr(10) + "            if (layananDipilih != JenisLayanan.AKSESORI)", start)
-service_buttons = '''            Text(
-                "Pilih Layanan Kasir",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
-            )
-            JenisLayanan.entries.chunked(2).forEach { barisLayanan ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    barisLayanan.forEach { layanan ->
-                        val terpilih = layananDipilih == layanan
-                        ElevatedCard(
-                            onClick = {
-                                layananDipilih = layanan
-                                aplikasiDipilih = when (layanan) {
-                                    JenisLayanan.TOP_UP_EWALLET -> "DANA"
-                                    JenisLayanan.TRANSFER_BANK -> "BCA"
-                                    JenisLayanan.TARIK_TUNAI -> "Bukalapak"
-                                    JenisLayanan.PULSA, JenisLayanan.TOKEN -> "Bukalapak"
-                                    JenisLayanan.AKSESORI -> aplikasiDipilih
-                                }
-                            },
-                            modifier = Modifier.weight(1f).height(88.dp),
-                            shape = RoundedCornerShape(16.dp),
-                            colors = CardDefaults.elevatedCardColors(
-                                containerColor = if (terpilih) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface
-                            )
-                        ) {
-                            Column(
-                                modifier = Modifier.fillMaxSize().padding(10.dp),
-                                verticalArrangement = Arrangement.Center,
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Text(
-                                    when (layanan) {
-                                        JenisLayanan.TOP_UP_EWALLET -> "💳"
-                                        JenisLayanan.TRANSFER_BANK -> "🏦"
-                                        JenisLayanan.TARIK_TUNAI -> "💵"
-                                        JenisLayanan.PULSA -> "📱"
-                                        JenisLayanan.TOKEN -> "⚡"
-                                        JenisLayanan.AKSESORI -> "🎧"
-                                    },
-                                    style = MaterialTheme.typography.titleLarge
-                                )
-                                Text(
-                                    layanan.label,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = if (terpilih) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (terpilih) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                                )
-                            }
-                        }
-                    }
-                    if (barisLayanan.size == 1) Spacer(Modifier.weight(1f))
-                }
-            }'''
-code = code[:start] + service_buttons + code[end:]
+# Service cards are already created by the replace_once patch above.
 
 # Set provider choices by service, while retaining the provider dropdown itself.
 old_provider = '''                        val pilihanAplikasi = if (layananDipilih == JenisLayanan.PULSA || layananDipilih == JenisLayanan.TOKEN) {
