@@ -133,7 +133,7 @@ jobs:
               "batasi dropdown pulsa-token"
           )
 
-          const oldForm = '''                OutlinedTextField(
+          oldForm = '''                OutlinedTextField(
                     value = nominalText,
                     onValueChange = { nominalText = it.filter(Char::isDigit) },
                     label = { Text("Nominal Transaksi (Rp)") },
@@ -161,7 +161,7 @@ jobs:
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )'''
-          const newForm = '''                if (layananDipilih == JenisLayanan.PULSA || layananDipilih == JenisLayanan.TOKEN) {
+          newForm = '''                if (layananDipilih == JenisLayanan.PULSA || layananDipilih == JenisLayanan.TOKEN) {
                     OutlinedTextField(
                         value = hargaModalText,
                         onValueChange = { hargaModalText = it.filter(Char::isDigit) },
@@ -223,7 +223,7 @@ jobs:
               "tampilkan modal-jual-profit"
           )
 
-          const oldSave = '''                    } else {
+          oldSave = '''                    } else {
                         if (nominal <= 0L) {
                             pesanSnackbar = "Masukkan nominal transaksi terlebih dahulu."
                         } else {
@@ -250,7 +250,7 @@ jobs:
                             pesanSnackbar = "Transaksi berhasil dicatat!"
                         }
                     }'''
-          const newSave = '''                    } else if (layananDipilih == JenisLayanan.PULSA || layananDipilih == JenisLayanan.TOKEN) {
+          newSave = '''                    } else if (layananDipilih == JenisLayanan.PULSA || layananDipilih == JenisLayanan.TOKEN) {
                         if (hargaModal <= 0L || hargaJual <= 0L) {
                             pesanSnackbar = "Isi harga modal dan harga jual terlebih dahulu."
                         } else {
@@ -308,7 +308,7 @@ jobs:
               "hapus parameter tarif pulsa-token di pengaturan"
           )
 
-          const oldTarifField = '''            OutlinedTextField(
+          oldTarifField = '''            OutlinedTextField(
                 value = tarifPulsaToken.toString(),
                 onValueChange = { onUpdateTarifPulsaToken(it.filter(Char::isDigit).toLongOrNull() ?: 0L) },
                 label = { Text("Admin Tetap Pulsa & Token (Rp)") },
