@@ -1767,7 +1767,8 @@ replace_once(
 
 # Shared transaction detail dialog.
 replace_once(
-'''@Composable
+'''@OptIn(ExperimentalMaterial3Api::class)
+@Composable
 fun RiwayatScreen(riwayat: List<TransaksiKasir>) {''',
 '''@Composable
 fun DetailTransaksiDialog(transaksi: TransaksiKasir, onTutup: () -> Unit) {
