@@ -2768,3 +2768,114 @@ replace_once(
 source.write_text(code, encoding="utf-8")
 print("PATCH_USWAH_VOUCHER_CHECKOUT_REPORT_SUCCESS")
 
+
+
+# Tambahkan kaligrafi Al-Insyirah pada seluruh menu yang diminta.
+replace_once(
+    '''@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun KatalogOperatorScreen(''',
+    '''@Composable
+private fun HeaderAyatMenu() {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        color = Color(0xFF102B59),
+        shadowElevation = 3.dp
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(3.dp)
+        ) {
+            Text(
+                "✦  QS. AL-INSYIRAH : 6  ✦",
+                color = Color(0xFFFFDFA0),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.SemiBold
+            )
+            Text(
+                "إِنَّ مَعَ الْعُسْرِ يُسْرًا",
+                color = Color(0xFFFFD66B),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+            Text(
+                "Sesungguhnya bersama kesulitan ada kemudahan.",
+                color = Color(0xFFE5EEFF),
+                style = MaterialTheme.typography.bodySmall,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun KatalogOperatorScreen(''',
+    "header kaligrafi reusable untuk semua menu"
+)
+replace_once(
+    '''        Column(Modifier.fillMaxSize().padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(13.dp)) {
+            Text("PILIH OPERATOR",''',
+    '''        Column(Modifier.fillMaxSize().padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(13.dp)) {
+            HeaderAyatMenu()
+            Text("PILIH OPERATOR",''',
+    "kaligrafi menu voucher dan perdana"
+)
+replace_once(
+    '''        Column(Modifier.fillMaxSize().padding(padding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {''',
+    '''        Column(Modifier.fillMaxSize().padding(padding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+            HeaderAyatMenu()
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {''',
+    "kaligrafi menu pengelolaan voucher dan perdana"
+)
+replace_once(
+    '''        ) {
+            ElevatedCard(
+                shape = RoundedCornerShape(14.dp),''',
+    '''        ) {
+            HeaderAyatMenu()
+            ElevatedCard(
+                shape = RoundedCornerShape(14.dp),''',
+    "kaligrafi menu riwayat"
+)
+replace_once(
+    '''            Text(
+                text = "${daftarBarang.size} produk • $jumlahStokMenipis stok menipis/habis",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )''',
+    '''            Text(
+                text = "${daftarBarang.size} produk • $jumlahStokMenipis stok menipis/habis",
+                style = MaterialTheme.typography.bodySmall,
+                color = Color.White
+            )''',
+    "putihkan tulisan jumlah produk dan stok aksesori"
+)
+replace_once(
+    '''        ) {
+            OutlinedTextField(
+                value = kataPencarian,''',
+    '''        ) {
+            HeaderAyatMenu()
+            OutlinedTextField(
+                value = kataPencarian,''',
+    "kaligrafi menu aksesori"
+)
+replace_once(
+    '''        Column(Modifier.fillMaxSize().padding(innerPadding).padding(16.dp)) {
+            if (tanggalDipilih == null) {''',
+    '''        Column(Modifier.fillMaxSize().padding(innerPadding).padding(16.dp)) {
+            HeaderAyatMenu()
+            if (tanggalDipilih == null) {''',
+    "kaligrafi menu laporan"
+)
+
+source.write_text(code, encoding="utf-8")
+print("PATCH_USWAH_MENU_KALIGRAFI_SUCCESS")
