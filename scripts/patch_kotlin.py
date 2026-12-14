@@ -1,6 +1,32 @@
 from pathlib import Path
 import sys
 
+replace_once(
+    'import androidx.compose.ui.graphics.vector.ImageVector',
+    'import androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.graphics.vector.ImageVector',
+    "warna UI UswahKasir"
+)
+
+replace_once(
+    '            MaterialTheme(colorScheme = lightColorScheme()) {',
+    '''            MaterialTheme(
+                colorScheme = lightColorScheme(
+                    primary = Color(0xFF1769E0),
+                    onPrimary = Color.White,
+                    primaryContainer = Color(0xFFDCEAFF),
+                    onPrimaryContainer = Color(0xFF082F67),
+                    secondary = Color(0xFF008F83),
+                    onSecondary = Color.White,
+                    secondaryContainer = Color(0xFFD3F7F0),
+                    onSecondaryContainer = Color(0xFF004D46),
+                    tertiary = Color(0xFFF2A900),
+                    background = Color(0xFFF5F8FF),
+                    surface = Color.White
+                )
+            ) {''',
+    "tema biru modern dan aksen warna"
+)
+
 source = Path(sys.argv[1]) / "app/src/main/java/com/uswahkasir/MainActivity.kt"
 code = source.read_text(encoding="utf-8")
 
