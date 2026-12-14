@@ -1553,5 +1553,137 @@ replace_once(
     "tombol kembali ke Beranda dari formulir transaksi"
 )
 
+
+# Daily report: omzet, profit/admin and transaction list for a selected date.
+replace_once(
+    '    TARIF("Tarif Adm", Icons.Outlined.Tune)',
+    '    TARIF("Laporan", Icons.Outlined.Assessment)',
+    "ubah tab Tarif Adm menjadi Laporan"
+)
+replace_once(
+    '                TabUtama.TARIF -> TarifAdminScreen(\\n                    daftarPerKategori = daftarTarif\\n                )',
+    '                TabUtama.TARIF -> LaporanHarianScreen(\\n                    riwayat = riwayatTransaksi,\\n                    daftarPerKategori = daftarTarif\\n                )',
+    "hubungkan tab laporan harian"
+)
+replace_once(
+'''@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TarifAdminScreen(''',
+'''@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun LaporanHarianScreen(
+    riwayat: List<TransaksiKasir>,
+    daftarPerKategori: MutableMap<KategoriTarif, List<RentangAdminUi>>
+) {
+    var tanggalDipilih by remember {
+        mutableStateOf(SimpleDateFormat("dd/MM/yyyy", Locale("in", "ID")).format(Date()))
+    }
+    var bukaPengaturanTarif by remember { mutableStateOf(false) }
+    if (bukaPengaturanTarif) {
+        TarifAdminScreen(daftarPerKategori = daftarPerKategori)
+        return
+    }
+    val transaksiTanggal = riwayat.filter { it.waktu.startsWith(tanggalDipilih.trim()) }
+    val omzetTanggal = transaksiTanggal.sumOf { it.totalBayar }
+    val profitTanggal = transaksiTanggal.sumOf { it.biayaAdminAtauLaba }
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Column {
+                    Text("Laporan Harian", fontWeight = FontWeight.Bold)
+                    Text("Ringkasan omzet, profit & transaksi", style = MaterialTheme.typography.bodySmall)
+                } },
+                actions = { TextButton(onClick = { bukaPengaturanTarif = true }) {
+                    Icon(Icons.Outlined.Tune, contentDescription = null); Text(" Tarif")
+                } }
+            )
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier.fillMaxSize().padding(innerPadding)
+                .verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            OutlinedTextField(
+                value = tanggalDipilih,
+                onValueChange = { tanggalDipilih = it.filter { ch -> ch.isDigit() || ch == '/' }.take(10) },
+                label = { Text("Tanggal laporan (dd/MM/yyyy)") },
+                placeholder = { Text("15/12/2026") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                ElevatedCard(modifier = Modifier.weight(1f),
+                    colors = CardDefaults.elevatedCardColors(containerColor = Color(0xFFE5F0FF)),
+                    shape = RoundedCornerShape(18.dp)) {
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text("Omzet", color = Color(0xFF315B91), style = MaterialTheme.typography.labelMedium)
+                        Text(formatRupiah(omzetTanggal), color = Color(0xFF1557B8),
+                            style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                    }
+                }
+                ElevatedCard(modifier = Modifier.weight(1f),
+                    colors = CardDefaults.elevatedCardColors(containerColor = Color(0xFFE0F7EF)),
+                    shape = RoundedCornerShape(18.dp)) {
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text("Profit", color = Color(0xFF26745F), style = MaterialTheme.typography.labelMedium)
+                        Text(formatRupiah(profitTanggal), color = Color(0xFF07836D),
+                            style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                    }
+                }
+            }
+            Surface(shape = RoundedCornerShape(14.dp), color = Color(0xFFF0F4FA)) {
+                Row(Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("Jumlah transaksi", color = Color(0xFF52647D))
+                    Text("${transaksiTanggal.size} transaksi", fontWeight = FontWeight.Bold, color = Color(0xFF17345F))
+                }
+            }
+            Text("Catatan Transaksi", style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.ExtraBold, color = Color(0xFF17345F))
+            if (transaksiTanggal.isEmpty()) {
+                ElevatedCard(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+                    Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+                        Text("Belum ada transaksi pada tanggal ini.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            } else {
+                transaksiTanggal.forEach { trx ->
+                    ElevatedCard(shape = RoundedCornerShape(15.dp), modifier = Modifier.fillMaxWidth()) {
+                        Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(trx.layanan, modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold,
+                                    color = Color(0xFF17345F))
+                                Text(trx.waktu.substringAfter(" ").ifBlank { trx.waktu },
+                                    style = MaterialTheme.typography.labelSmall, color = Color(0xFF718096))
+                            }
+                            Text(trx.detail, style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            HorizontalDivider(color = Color(0xFFE8EEF7))
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text("Omzet", style = MaterialTheme.typography.labelMedium, color = Color(0xFF64748B))
+                                Text(formatRupiah(trx.totalBayar), fontWeight = FontWeight.SemiBold)
+                            }
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text("Profit / Admin", style = MaterialTheme.typography.labelMedium, color = Color(0xFF64748B))
+                                Text("+${formatRupiah(trx.biayaAdminAtauLaba)}", fontWeight = FontWeight.Bold,
+                                    color = Color(0xFF07836D))
+                            }
+                        }
+                    }
+                }
+            }
+            OutlinedButton(onClick = { bukaPengaturanTarif = true }, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Outlined.Tune, contentDescription = null); Text("  Pengaturan Tarif Admin")
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TarifAdminScreen(''',
+    "tambahkan laporan harian omzet profit dan rincian transaksi"
+)
+
 source.write_text(code, encoding="utf-8")
 print("PATCH_USWAH_DASHBOARD_MOCKUP_SUCCESS")
