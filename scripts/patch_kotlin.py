@@ -1067,7 +1067,7 @@ source.write_text(code, encoding="utf-8")
 print("PATCH_USWAH_KASIR_SERVICE_BUTTONS_SUCCESS")
 
 
-// Perhitungan Tarik Tunai: saldo masuk dikurangi biaya admin = uang tunai yang diserahkan.
+# Perhitungan Tarik Tunai: saldo masuk dikurangi biaya admin = uang tunai yang diserahkan.
 replace_once(
     '    val totalBayar = when (layananDipilih) {\n        JenisLayanan.AKSESORI -> (produkAksesori?.hargaJual ?: 0L) * qtyAksesori\n        JenisLayanan.PULSA, JenisLayanan.TOKEN -> hargaJual\n        else -> nominal + biayaAdmin\n    }',
     '    val uangTunaiKeluar = (nominal - biayaAdmin).coerceAtLeast(0L)\n    val totalBayar = when (layananDipilih) {\n        JenisLayanan.AKSESORI -> (produkAksesori?.hargaJual ?: 0L) * qtyAksesori\n        JenisLayanan.PULSA, JenisLayanan.TOKEN -> hargaJual\n        JenisLayanan.TARIK_TUNAI -> uangTunaiKeluar\n        else -> nominal + biayaAdmin\n    }',
