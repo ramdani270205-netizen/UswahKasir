@@ -549,3 +549,212 @@ replace_once(
 
 source.write_text(code, encoding="utf-8")
 print("PATCH_USWAH_PERSISTENCE_AND_EDIT_SUCCESS")
+
+
+// Perbaikan lanjutan berdasarkan masukan penggunaan aplikasi.
+replace_once(
+    '                TabUtama.RIWAYAT -> RiwayatScreen(\n                    riwayat = riwayatTransaksi,\n                    onHapusSemua = { riwayatTransaksi = emptyList() }\n                )',
+    '                TabUtama.RIWAYAT -> RiwayatScreen(riwayat = riwayatTransaksi)',
+    'hilangkan aksi reset riwayat'
+)
+replace_once(
+    'fun RiwayatScreen(\n    riwayat: List<TransaksiKasir>,\n    onHapusSemua: () -> Unit\n)',
+    'fun RiwayatScreen(riwayat: List<TransaksiKasir>)',
+    'hapus callback reset riwayat'
+)
+replace_once(
+    '''                actions = {
+                    if (riwayat.isNotEmpty()) {
+                        TextButton(onClick = onHapusSemua) {
+                            Text("Reset")
+                        }
+                    }
+                }
+''',
+    '',
+    'hapus tombol reset dari riwayat'
+)
+replace_once(
+    '''                    KartuStokBarang(
+                        barang = barang,
+                        onUbahStok = { delta ->
+                            onUpdateDaftar(daftarBarang.map { item ->
+                                if (item.id == barang.id) item.copy(stok = (item.stok + delta).coerceAtLeast(0)) else item
+                            })
+                        },
+                        onEdit = { barangDiedit = barang }
+                    )''',
+    '''                    KartuStokBarang(
+                        barang = barang,
+                        onEdit = { barangDiedit = barang }
+                    )''',
+    'pindahkan tombol tambah kurangi stok ke dialog edit'
+)
+replace_once(
+    '''private fun KartuStokBarang(
+    barang: ProdukAksesoriUi,
+    onUbahStok: (Int) -> Unit,
+    onEdit: () -> Unit
+)''',
+    '''private fun KartuStokBarang(
+    barang: ProdukAksesoriUi,
+    onEdit: () -> Unit
+)''',
+    'sederhanakan kartu stok'
+)
+replace_once(
+    '''                    FilledTonalIconButton(
+                        onClick = { onUbahStok(-1) },
+                        enabled = barang.stok > 0,
+                        modifier = Modifier.size(34.dp)
+                    ) {
+                        Icon(Icons.Outlined.Remove, contentDescription = "Kurangi stok 1", modifier = Modifier.size(18.dp))
+                    }
+                    Text(
+                        text = "Stok: ${barang.stok}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(horizontal = 4.dp)
+                    )
+                    FilledTonalIconButton(
+                        onClick = { onUbahStok(1) },
+                        modifier = Modifier.size(34.dp)
+                    ) {
+                        Icon(Icons.Outlined.Add, contentDescription = "Tambah stok 1", modifier = Modifier.size(18.dp))
+                    }''',
+    '''                    Text(
+                        text = "Stok: ${barang.stok}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(horizontal = 4.dp)
+                    )''',
+    'hilangkan kontrol stok dari luar edit'
+)
+replace_once(
+    '''                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = stokAwalText,
+                        onValueChange = { stokAwalText = it.filter(Char::isDigit) },
+                        label = { Text("Stok Awal") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        modifier = Modifier.weight(1f)
+                    )
+                    OutlinedTextField(
+                        value = stokMinText,
+                        onValueChange = { stokMinText = it.filter(Char::isDigit) },
+                        label = { Text("Batas Min") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        modifier = Modifier.weight(1f)
+                    )
+                }''',
+    '''                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = stokAwalText,
+                        onValueChange = { stokAwalText = it.filter(Char::isDigit) },
+                        label = { Text(if (barangAwal == null) "Stok Awal" else "Jumlah Stok") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        modifier = Modifier.weight(1f)
+                    )
+                    OutlinedTextField(
+                        value = stokMinText,
+                        onValueChange = { stokMinText = it.filter(Char::isDigit) },
+                        label = { Text("Batas Min") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                if (barangAwal != null) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        OutlinedButton(
+                            onClick = {
+                                val stok = stokAwalText.toIntOrNull() ?: barangAwal.stok
+                                stokAwalText = (stok - 1).coerceAtLeast(0).toString()
+                            },
+                            enabled = (stokAwalText.toIntOrNull() ?: barangAwal.stok) > 0,
+                            modifier = Modifier.weight(1f)
+                        ) { Text("− Kurangi") }
+                        OutlinedButton(
+                            onClick = {
+                                val stok = stokAwalText.toIntOrNull() ?: barangAwal.stok
+                                stokAwalText = (stok + 1).toString()
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) { Text("+ Tambah") }
+                    }
+                }''',
+    'tombol tambah dan kurangi stok di dalam edit barang'
+)
+replace_once(
+    '''            ExposedDropdownMenuBox(
+                expanded = expandedLayanan,
+                onExpandedChange = { expandedLayanan = !expandedLayanan }
+            ) {''',
+    '''            if (layananDipilih == JenisLayanan.TOP_UP_EWALLET) {
+                ElevatedCard(
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.elevatedCardColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.secondary,
+                            modifier = Modifier.size(48.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    Icons.Outlined.AccountBalanceWallet,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(26.dp)
+                                )
+                            }
+                        }
+                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text("Top Up E-Wallet", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text(
+                                "Pilih provider, masukkan nominal, lalu cek biaya admin sebelum transaksi.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                            )
+                        }
+                    }
+                }
+                Text(
+                    "Layanan populer: DANA • GoPay • OVO • ShopeePay",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+
+            ExposedDropdownMenuBox(
+                expanded = expandedLayanan,
+                onExpandedChange = { expandedLayanan = !expandedLayanan }
+            ) {''',
+    'isi area atas top up ewallet'
+)
+replace_once(
+    '''    context.getSharedPreferences(PREFS_USWAH, Context.MODE_PRIVATE).edit()
+        .putString(KEY_RIWAYAT, array.toString()).apply()''',
+    '''    // Riwayat tidak dipangkas berdasarkan tanggal; data tetap tersimpan sampai pengguna menghapus data aplikasi.
+    context.getSharedPreferences(PREFS_USWAH, Context.MODE_PRIVATE).edit()
+        .putString(KEY_RIWAYAT, array.toString()).apply()''',
+    'simpan riwayat tanpa masa kedaluwarsa'
+)
+
+source.write_text(code, encoding="utf-8")
+print("PATCH_USWAH_FEEDBACK_SUCCESS")
