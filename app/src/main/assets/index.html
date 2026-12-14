@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#081b48">
+<style>
+:root{--navy:#081b48;--blue:#15449e;--gold:#f5b82e;--ink:#10213c;--muted:#718096;--paper:#f5f7fb}
+*{box-sizing:border-box}body{margin:0;background:#dce5f4;color:var(--ink);font-family:Inter,"Plus Jakarta Sans",system-ui,-apple-system,sans-serif}
+.app{max-width:520px;min-height:100vh;margin:auto;background:var(--paper);box-shadow:0 12px 50px #0b245322;overflow:hidden;padding-bottom:24px}
+.hero{position:relative;overflow:hidden;padding:20px 20px 25px;color:white;background:radial-gradient(circle at 90% 15%,#3568b7 0,transparent 35%),linear-gradient(145deg,#081b48,#0d2b6b 62%,#15449e);border-bottom:3px solid var(--gold);border-radius:0 0 28px 28px}
+.hero:before{content:"";position:absolute;width:230px;height:230px;border:1px solid #ffffff18;border-radius:50%;right:-100px;top:-100px;box-shadow:0 0 0 22px #ffffff09,0 0 0 45px #ffffff06}
+.brand{display:flex;align-items:center;gap:11px;position:relative;z-index:1}.logo{width:46px;height:46px;border-radius:15px;background:#fff;color:#0d2b6b;display:grid;place-items:center;font-size:24px;box-shadow:0 5px 15px #0002}.brandname{font-size:21px;font-weight:900;letter-spacing:-.5px}.brandname span{color:var(--gold)}.subtitle{font-size:11px;color:#d5e2ff;margin-top:3px}.settings{margin-left:auto;border:1px solid #ffffff35;background:#ffffff13;color:white;border-radius:13px;width:40px;height:40px;font-size:19px}
+.verse{position:relative;text-align:center;padding-top:23px;z-index:1}.ornament{color:#f7d98d;letter-spacing:5px;font-size:15px}.surah{font-size:10px;letter-spacing:2px;font-weight:800;color:#f9d990;margin:12px 0 8px}.arabic{font-family:serif;font-size:29px;color:#ffda72;line-height:1.8}.translation{font-size:11px;color:#e2ebff;margin-top:6px}.mosque{position:absolute;bottom:-26px;left:0;width:100%;height:65px;opacity:.13}
+main{padding:19px 16px}.welcome{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}.welcome h2{font-size:18px;margin:0 0 4px;font-weight:850}.welcome p{font-size:11px;color:var(--muted);margin:0}.date{font-size:10px;color:#2457a6;background:#e5eeff;border-radius:30px;padding:8px 10px;font-weight:800}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:21px}.stat{border-radius:19px;padding:14px;background:#e5f0ff;box-shadow:0 3px 10px #163c7210}.stat.profit{background:#e0f7ef}.statlabel{font-size:11px;color:#315b91;font-weight:700}.statvalue{font-size:22px;color:#1557b8;font-weight:900;margin:8px 0 4px;letter-spacing:-.5px}.profit .statlabel,.profit .statvalue{color:#07836d}.statnote{font-size:10px;color:#718096}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;margin:19px 1px 11px}.sectionhead strong{font-size:15px}.sectionhead span{font-size:10px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.menu{border:0;text-align:left;background:#fff;border-radius:17px;min-height:82px;padding:12px;display:flex;align-items:center;gap:10px;box-shadow:0 3px 12px #17365d0c;color:#243b5a;font-weight:800;font-size:12px}.ico{width:43px;height:43px;flex:0 0 43px;border-radius:14px;display:grid;place-items:center;font-size:21px}.voucher{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.smallmenu{border:0;border-radius:16px;padding:15px 12px;display:flex;align-items:center;gap:10px;font-weight:800;color:#674a19;background:#fff0d9}.smallmenu:last-child{background:#e2f4ff;color:#174d70}
+.activity{background:white;border-radius:18px;padding:5px 13px;box-shadow:0 3px 12px #17365d0c}.trx{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #edf1f7}.trx:last-child{border:0}.check{width:35px;height:35px;display:grid;place-items:center;background:#e7f0ff;border-radius:50%;color:#1769e0}.trxinfo{min-width:0;flex:1}.trxname{font-weight:800;font-size:12px}.trxdetail{font-size:10px;color:#718096;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.trxamount{font-size:11px;font-weight:800;color:#07836d}.empty{font-size:12px;color:#718096;padding:15px 2px}
+button{font:inherit;cursor:pointer}button:active{transform:scale(.98)}
+@media(min-width:520px){.app{margin:16px auto;border-radius:24px;min-height:calc(100vh - 32px)}}
+</style></head>
+<body><div class="app">
+<header class="hero">
+<div class="brand"><div class="logo">▣</div><div><div class="brandname">Uswah<span>Kasir</span></div><div class="subtitle">Pembukuan & layanan konter</div></div><button class="settings" onclick="nav('laporan')">⚙</button></div>
+<div class="verse"><div class="ornament">✦　☾　✦</div><div class="surah">✦ QS. AL-INSYIRAH : 6 ✦</div><div class="arabic">إِنَّ مَعَ الْعُسْرِ يُسْرًا</div><div class="translation">Sesungguhnya bersama kesulitan ada kemudahan.</div></div>
+<svg class="mosque" viewBox="0 0 500 90" preserveAspectRatio="none"><path fill="#fff" d="M0 90V60h45V43h12V60h30V35l18-18 18 18v25h25V49h18V60h18V31l18-18 18 18v29h25V45h14V60h30V33l20-20 20 20v27h35V44h15V60h35V90z"/></svg>
+</header>
+<main>
+<div class="welcome"><div><h2>Selamat bekerja 👋</h2><p>Semoga hari ini lancar dan berkah</p></div><div class="date" id="date"></div></div>
+<div class="stats"><div class="stat"><div class="statlabel">▤　Transaksi Hari Ini</div><div class="statvalue" id="count">0</div><div class="statnote">transaksi tersimpan</div></div><div class="stat profit"><div class="statlabel">◆　Profit Hari Ini</div><div class="statvalue" id="profit">Rp0</div><div class="statnote">akumulasi admin & laba</div></div></div>
+<div class="sectionhead"><strong>Menu Layanan</strong><span>Pilih untuk mulai</span></div>
+<div class="grid">
+<button class="menu" onclick="service('PULSA')"><span class="ico" style="background:#e7f0ff">📱</span>Pulsa & Paket</button>
+<button class="menu" onclick="service('TOP_UP_EWALLET')"><span class="ico" style="background:#e0f7f1">💳</span>Top Up E-Wallet</button>
+<button class="menu" onclick="service('TARIK_TUNAI')"><span class="ico" style="background:#fff2d9">💵</span>Tarik Tunai</button>
+<button class="menu" onclick="service('TOKEN')"><span class="ico" style="background:#ffe9e9">⚡</span>Token PLN</button>
+<button class="menu" onclick="service('AKSESORI')"><span class="ico" style="background:#ede8ff">🎧</span>Aksesori</button>
+<button class="menu" onclick="service('TRANSFER_BANK')"><span class="ico" style="background:#e2f4fa">🏦</span>Transfer Bank</button>
+</div>
+<div class="voucher"><button class="smallmenu" onclick="nav('voucher')">🎟️　Voucher</button><button class="smallmenu" onclick="nav('perdana')">📦　Kartu Perdana</button></div>
+<div class="sectionhead"><strong>Aktivitas Transaksi Terbaru</strong><button style="border:0;background:none;color:#1769e0;font-size:11px;font-weight:800" onclick="nav('riwayat')">Lihat Semua</button></div>
+<div class="activity" id="activity"><div class="empty">Belum ada transaksi. Mulai dari menu layanan di atas ya!</div></div>
+</main></div>
+<script>
+function service(k){if(window.UswahAndroid)UswahAndroid.pilihLayanan(k)}
+function nav(k){if(window.UswahAndroid)UswahAndroid.bukaHalaman(k)}
+function money(n){return 'Rp'+Number(n||0).toLocaleString('id-ID')}
+function updateUswahDashboard(d){document.getElementById('date').textContent=d.date||'';document.getElementById('count').textContent=d.count||0;document.getElementById('profit').textContent=money(d.profit);let box=document.getElementById('activity');if(!d.items||!d.items.length){box.innerHTML='<div class="empty">Belum ada transaksi. Mulai dari menu layanan di atas ya!</div>';return}box.innerHTML=d.items.map(t=>'<div class="trx"><div class="check">✓</div><div class="trxinfo"><div class="trxname">'+esc(t.name)+'</div><div class="trxdetail">'+esc(t.detail)+' • '+esc(t.time)+'</div></div><div class="trxamount">'+money(t.amount)+'</div></div>').join('')}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+</script></body></html>
