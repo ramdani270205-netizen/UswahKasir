@@ -2969,7 +2969,7 @@ source.write_text(code, encoding="utf-8")
 print("PATCH_USWAH_KALIGRAFI_HEADER_ATAS_SUCCESS")
 
 
-// Perbaikan posisi kaligrafi: letakkan banner DI LUAR TopAppBar agar tidak terpotong tinggi toolbar.
+# Perbaikan posisi kaligrafi: letakkan banner DI LUAR TopAppBar agar tidak terpotong tinggi toolbar.
 replace_once(
 '''Scaffold(topBar = {
         TopAppBar(title = { Column(horizontalAlignment = Alignment.Start) { HeaderAyatMenu(); Text(jenis, fontWeight = FontWeight.Bold) } },
