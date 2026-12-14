@@ -292,5 +292,47 @@ oldTarifField = '''            OutlinedTextField(
 '''
 replace_once(oldTarifField, "", "hapus kolom admin tetap pulsa-token")
 
+
+replace_once(
+    '''            TopAppBar(
+                title = {
+                    Column {
+                        Text("UswahKasir", fontWeight = FontWeight.Bold)
+                        Text(
+                            "Uswah Cell • Transaksi & Biaya Admin",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            )''',
+    '''            TopAppBar(
+                title = {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            "Selamat datang di Uswah Kasir",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            "UswahKasir",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            "Pelayanan ramah, transaksi lancar, rezeki bertambah ✨",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color(0xFFEAF2FF)
+                )
+            )''',
+    "header sapaan dan motivasi UswahKasir"
+)
+
 source.write_text(code, encoding="utf-8")
 print("PATCH_USWAH_SUCCESS")
