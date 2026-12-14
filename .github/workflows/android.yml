@@ -54,6 +54,7 @@ jobs:
           fi
 
                     python3 scripts/patch_kotlin.py "$PROJECT_DIR"
+          python3 scripts/redesign_dashboard.py "$PROJECT_DIR"
 
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
