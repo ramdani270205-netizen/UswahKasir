@@ -1967,6 +1967,47 @@ fun LaporanHarianScreen(
 "laporan harian rekap berdasarkan tanggal"
 )
 
+# Full Android back-stack behavior across tabs and nested report screens.
+replace_once(
+    'import android.os.Bundle',
+    'import android.os.Bundle\nimport android.app.Activity\nimport android.widget.Toast',
+    "import activity and toast for double-back exit"
+)
+replace_once(
+    '    val context = LocalContext.current\n    val stokAwal = listOf(',
+    '''    val context = LocalContext.current
+    var lastBackPress by remember { mutableLongStateOf(0L) }
+    BackHandler(enabled = true) {
+        if (tabAktif != TabUtama.KASIR) {
+            tabAktif = TabUtama.KASIR
+            lastBackPress = 0L
+        } else {
+            val now = System.currentTimeMillis()
+            if (now - lastBackPress < 2000L) {
+                (context as? Activity)?.finish()
+            } else {
+                lastBackPress = now
+                Toast.makeText(context, "Ketuk sekali lagi untuk keluar aplikasi", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+    val stokAwal = listOf(''',
+    "back antar tab dan konfirmasi keluar dua kali"
+)
+replace_once(
+    '''    var transaksiDipilih by remember { mutableStateOf<TransaksiKasir?>(null) }
+    if (bukaPengaturanTarif) {''',
+    '''    var transaksiDipilih by remember { mutableStateOf<TransaksiKasir?>(null) }
+    BackHandler(enabled = bukaPengaturanTarif || transaksiDipilih != null || tanggalDipilih != null) {
+        when {
+            transaksiDipilih != null -> transaksiDipilih = null
+            tanggalDipilih != null -> tanggalDipilih = null
+            bukaPengaturanTarif -> bukaPengaturanTarif = false
+        }
+    }
+    if (bukaPengaturanTarif) {''',
+    "back bertingkat laporan tanggal dan detail transaksi"
+)
 # The shared history screen uses Material3 TopAppBar, which is experimental.
 replace_once(
     '@Composable\nfun RiwayatScreen(riwayat: List<TransaksiKasir>) {',
