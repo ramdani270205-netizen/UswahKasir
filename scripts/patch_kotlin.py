@@ -758,3 +758,11 @@ replace_once(
 
 source.write_text(code, encoding="utf-8")
 print("PATCH_USWAH_FEEDBACK_SUCCESS")
+
+replace_once(
+    'import androidx.compose.foundation.shape.RoundedCornerShape',
+    'import androidx.compose.foundation.shape.RoundedCornerShape\\nimport androidx.compose.foundation.shape.CircleShape',
+    'import bentuk lingkaran untuk banner top up'
+)
+source.write_text(code, encoding="utf-8")
+print("PATCH_USWAH_IMPORTS_SUCCESS")
