@@ -775,3 +775,81 @@ replace_once(
 )
 source.write_text(code, encoding="utf-8")
 print("PATCH_USWAH_TRANSACTION_TIMESTAMP_SUCCESS")
+
+# Pilihan aksesori dibuat berupa kartu yang langsung bisa disentuh di layar kasir.
+replace_once(
+'''                ExposedDropdownMenuBox(
+                    expanded = expandedAksesori,
+                    onExpandedChange = { expandedAksesori = !expandedAksesori }
+                ) {
+                    OutlinedTextField(
+                        value = produkAksesori?.let { "${it.nama} (Stok: ${it.stok})" } ?: "Pilih Aksesori",
+                        onValueChange = {},
+                        readOnly = true,
+                        label = { Text("Pilih Produk Aksesori") },
+                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedAksesori) },
+                        modifier = Modifier
+                            .menuAnchor()
+                            .fillMaxWidth()
+                    )
+                    ExposedDropdownMenu(
+                        expanded = expandedAksesori,
+                        onDismissRequest = { expandedAksesori = false }
+                    ) {
+                        daftarAksesori.forEach { item ->
+                            DropdownMenuItem(
+                                text = {
+                                    Text("${item.nama} • ${formatRupiah(item.hargaJual)} (Stok: ${item.stok})")
+                                },
+                                onClick = {
+                                    aksesoriDipilihId = item.id
+                                    expandedAksesori = false
+                                }
+                            )
+                        }
+                    }
+                }''',
+'''                Text("Pilih barang yang dibeli", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                if (daftarAksesori.isEmpty()) {
+                    Text("Belum ada barang. Tambahkan dahulu di menu Aksesori.", color = MaterialTheme.colorScheme.error)
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        daftarAksesori.forEach { item ->
+                            ElevatedCard(
+                                onClick = { aksesoriDipilihId = item.id },
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(14.dp),
+                                colors = CardDefaults.elevatedCardColors(
+                                    containerColor = if (aksesoriDipilihId == item.id)
+                                        MaterialTheme.colorScheme.secondaryContainer
+                                    else MaterialTheme.colorScheme.surface
+                                )
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(14.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                        Text(item.nama, fontWeight = FontWeight.SemiBold)
+                                        Text("Stok: ${item.stok} • ${formatRupiah(item.hargaJual)}", style = MaterialTheme.typography.bodySmall)
+                                    }
+                                    if (aksesoriDipilihId == item.id) {
+                                        Icon(Icons.Outlined.CheckCircle, contentDescription = "Dipilih", tint = MaterialTheme.colorScheme.primary)
+                                    } else {
+                                        Icon(Icons.Outlined.RadioButtonUnchecked, contentDescription = "Pilih barang", tint = MaterialTheme.colorScheme.outline)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }''',
+    "buat pilihan produk aksesori langsung bisa diklik"
+)
+replace_once(
+    'Text("Simpan Transaksi", style = MaterialTheme.typography.titleMedium)',
+    'Text(if (layananDipilih == JenisLayanan.AKSESORI) "Jual Aksesori & Simpan" else "Simpan Transaksi", style = MaterialTheme.typography.titleMedium)',
+    "label tombol jual aksesori"
+)
+source.write_text(code, encoding="utf-8")
+print("PATCH_USWAH_ACCESSORY_SELL_CLICK_SUCCESS")
