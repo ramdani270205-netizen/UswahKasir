@@ -353,6 +353,168 @@ replace_once(
     "header sapaan dan motivasi UswahKasir"
 )
 
+
+replace_once(
+'''                title = { Text("Riwayat Transaksi", fontWeight = FontWeight.SemiBold) },
+            )''',
+'''                title = { Text("Riwayat Transaksi", fontWeight = FontWeight.SemiBold, color = Color.White) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color(0xFF102B59),
+                    titleContentColor = Color.White,
+                    navigationIconContentColor = Color.White,
+                    actionIconContentColor = Color.White
+                )
+            )''',
+    "header riwayat navy dan teks putih"
+)
+replace_once(
+'''            TopAppBar(
+                title = {
+                    Column {
+                        Text("Stok Aksesori", fontWeight = FontWeight.SemiBold)''',
+'''            TopAppBar(
+                title = {
+                    Column {
+                        Text("Stok Aksesori", fontWeight = FontWeight.SemiBold, color = Color.White)''',
+    "judul aksesori putih"
+)
+replace_once(
+'''                        )
+                    }
+                }
+            )
+        },
+        floatingActionButton = {''',
+'''                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color(0xFF102B59),
+                    titleContentColor = Color.White,
+                    navigationIconContentColor = Color.White,
+                    actionIconContentColor = Color.White
+                )
+            )
+        },
+        floatingActionButton = {''',
+    "header aksesori navy"
+)
+replace_once(
+'''    Scaffold(topBar = {
+        TopAppBar(title = { Text("Edit Voucher & Perdana", fontWeight = FontWeight.Bold) },
+            navigationIcon = { TextButton(onClick = onBack) { Text("‹ Kembali") } })
+    }) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {''',
+'''    Scaffold(topBar = {
+        TopAppBar(
+            title = { Text("Voucher & Perdana", fontWeight = FontWeight.Bold, color = Color.White) },
+            navigationIcon = { TextButton(onClick = onBack) { Text("‹ Kembali", color = Color.White) } },
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = Color(0xFF102B59),
+                titleContentColor = Color.White,
+                navigationIconContentColor = Color.White
+            )
+        )
+    }) { padding ->
+        Column(Modifier.fillMaxSize().background(Color(0xFFF3F7FF)).padding(padding)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(9.dp)) {''',
+    "header voucher navy dan rapat ke atas"
+)
+replace_once(
+'''    }) { innerPadding ->
+        Column(Modifier.fillMaxSize().padding(innerPadding).padding(16.dp)) {
+            if (tanggalDipilih == null) {''',
+'''    }) { innerPadding ->
+        Column(Modifier.fillMaxSize().background(Color(0xFFF3F7FF))
+            .padding(innerPadding).padding(horizontal = 12.dp, vertical = 5.dp)) {
+            if (tanggalDipilih == null) {''',
+    "rapatkan konten laporan ke atas"
+)
+replace_once(
+'''            actions = { TextButton(onClick = { bukaPengaturanTarif = true }) {
+                Icon(Icons.Outlined.Tune, contentDescription = null); Text(" Tarif")
+            } }
+        )''',
+'''            actions = { TextButton(onClick = { bukaPengaturanTarif = true }) {
+                Icon(Icons.Outlined.Tune, contentDescription = null); Text(" Tarif")
+            } },
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = Color(0xFF102B59),
+                titleContentColor = Color.White,
+                navigationIconContentColor = Color.White,
+                actionIconContentColor = Color.White
+            )
+        )''',
+    "header laporan navy dan teks putih"
+)
+replace_once(
+'''                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(
+                        "Belum ada transaksi tercatat.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }''',
+'''                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                    ElevatedCard(
+                        modifier = Modifier.fillMaxWidth().padding(top = 18.dp),
+                        shape = RoundedCornerShape(20.dp),
+                        colors = CardDefaults.elevatedCardColors(containerColor = Color(0xFFEAF2FF))
+                    ) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text("🧾", style = MaterialTheme.typography.displayMedium)
+                            Text("Belum ada transaksi", fontWeight = FontWeight.Bold, color = Color(0xFF17345F))
+                            Text("Setiap transaksi yang berhasil akan tersimpan dan muncul di sini.",
+                                color = Color(0xFF64748B), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        }
+                    }
+                }''',
+    "tampilan kosong riwayat lebih menarik"
+)
+replace_once(
+'''                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text("Belum ada laporan transaksi.")
+                    }''',
+'''                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                        ElevatedCard(
+                            modifier = Modifier.fillMaxWidth().padding(top = 18.dp),
+                            shape = RoundedCornerShape(20.dp),
+                            colors = CardDefaults.elevatedCardColors(containerColor = Color(0xFFEAF2FF))
+                        ) {
+                            Column(Modifier.fillMaxWidth().padding(24.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("📊", style = MaterialTheme.typography.displayMedium)
+                                Text("Belum ada laporan", fontWeight = FontWeight.Bold, color = Color(0xFF17345F))
+                                Text("Laporan harian akan terbentuk otomatis setelah ada transaksi.",
+                                    color = Color(0xFF64748B),
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                            }
+                        }
+                    }''',
+    "tampilan kosong laporan lebih menarik"
+)
+replace_once(
+'''                .padding(innerPadding)
+                .padding(horizontal = 16.dp)
+        ) {''',
+'''                .padding(innerPadding)
+                .padding(horizontal = 12.dp)
+        ) {''',
+    "kurangi ruang samping dan rapikan riwayat"
+)
+replace_once(
+'''                    .padding(horizontal = 16.dp, vertical = 8.dp)
+            )''',
+'''                    .padding(horizontal = 12.dp, vertical = 4.dp)
+            )''',
+    "rapatkan kolom pencarian aksesori"
+)
+
 source.write_text(code, encoding="utf-8")
 print("PATCH_USWAH_SUCCESS")
 
