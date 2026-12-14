@@ -2955,3 +2955,21 @@ replace_once(
 
 source.write_text(code, encoding="utf-8")
 print("PATCH_USWAH_CONTENT_TOP_ALL_SCREENS_SUCCESS")
+
+
+# Atasi ruang kosong akibat inset sistem dihitung dua kali oleh Scaffold bertingkat.
+replace_once(
+    '''    Scaffold(
+        bottomBar = {''',
+    '''    Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        bottomBar = {''',
+    "hindari inset ganda pada Scaffold utama"
+)
+replace_once(
+    '''        Box(modifier = Modifier.padding(innerPadding)) {''',
+    '''        Box(modifier = Modifier.padding(innerPadding).fillMaxSize()) {''',
+    "penuhi area konten halaman utama"
+)
+source.write_text(code, encoding="utf-8")
+print("PATCH_USWAH_ROOT_INSETS_SUCCESS")
