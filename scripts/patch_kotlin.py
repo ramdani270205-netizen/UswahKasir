@@ -546,11 +546,6 @@ replace_once(
     'title = { Text(if (barangAwal == null) "Tambah Aksesori" else "Edit Aksesori") },',
     'judul dialog sesuai mode'
 )
-replace_once(
-    ') { Text("Simpan") }\n        },',
-    ') { Text(if (barangAwal == null) "Simpan" else "Simpan Perubahan") }\n        },',
-    'label tombol simpan dialog'
-)
 
 source.write_text(code, encoding="utf-8")
 print("PATCH_USWAH_PERSISTENCE_AND_EDIT_SUCCESS")
