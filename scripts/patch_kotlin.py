@@ -1271,7 +1271,14 @@ replace_once(
 )
 
 replace_once(
-'''    Scaffold(''',
+'''    val totalBayar = when (layananDipilih) {
+        JenisLayanan.AKSESORI -> (produkAksesori?.hargaJual ?: 0L) * qtyAksesori
+        JenisLayanan.PULSA, JenisLayanan.TOKEN -> hargaJual
+        JenisLayanan.TARIK_TUNAI -> uangTunaiKeluar
+        else -> nominal + biayaAdmin
+    }
+
+    Scaffold(''',
 '''    if (tampilkanBeranda) {
         DashboardUswah(
             riwayat = riwayat,
