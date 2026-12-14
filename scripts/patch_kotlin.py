@@ -1149,13 +1149,13 @@ replace_once(
                                 color = Color.White
                             )
                             Text(
-                                "وَابْتَغُوا مِنْ فَضْلِ اللَّهِ",
+                                "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFFFFD66B)
                             )
                             Text(
-                                "“Dan carilah karunia Allah.”  •  QS. Al-Jumu’ah: 10",
+                                "“Maka sesungguhnya bersama kesulitan ada kemudahan.”  •  QS. Al-Insyirah: 6",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = Color(0xFFE5EEFF)
                             )
