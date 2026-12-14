@@ -308,27 +308,46 @@ replace_once(
             )''',
     '''            TopAppBar(
                 title = {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(
-                            "Selamat datang di Uswah Kasir",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        Text(
-                            "UswahKasir",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            "Pelayanan ramah, transaksi lancar, rezeki bertambah ✨",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(18.dp),
+                            color = Color(0xFF1769E0),
+                            modifier = Modifier.size(54.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text("✨", style = MaterialTheme.typography.headlineSmall)
+                            }
+                        }
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            Text(
+                                "SELAMAT DATANG",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Text(
+                                "UswahKasir",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                "Pelayanan ramah, transaksi lancar, rezeki bertambah ✨",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color(0xFFEAF2FF)
+                    containerColor = Color(0xFFDCEAFF)
                 )
             )''',
     "header sapaan dan motivasi UswahKasir"
@@ -874,11 +893,13 @@ replace_once(
 )
 val daftarBank = listOf(
     "BCA", "BRI", "BNI", "Mandiri", "BTN", "CIMB Niaga",
-    "Danamon", "PermataBank", "BSI", "SeaBank", "Bank Jago", "Bank Neo"
+    "Danamon", "PermataBank", "BSI", "SeaBank", "Bank Jago", "Bank Neo",
+    "BukuAgent"
 )
 val daftarSumberTarikTunai = listOf(
     "Bukalapak", "Propana", "DANA", "GoPay", "OVO", "ShopeePay",
-    "LinkAja", "BCA", "BRI", "BNI", "Mandiri", "SeaBank", "Bank Jago", "BSI"
+    "LinkAja", "BCA", "BRI", "BNI", "Mandiri", "SeaBank", "Bank Jago",
+    "BSI", "BukuAgent", "BukuPay"
 )''',
     "daftar provider ewallet bank dan tarik tunai"
 )
