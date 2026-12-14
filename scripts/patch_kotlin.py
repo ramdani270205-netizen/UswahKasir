@@ -22,7 +22,7 @@ def replace_once(old, new, label):
 
 replace_once(
     'import androidx.compose.ui.graphics.vector.ImageVector',
-    'import androidx.compose.ui.graphics.Color\\nimport androidx.compose.ui.graphics.vector.ImageVector',
+    'import androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.graphics.vector.ImageVector',
     "warna UI UswahKasir"
 )
 
