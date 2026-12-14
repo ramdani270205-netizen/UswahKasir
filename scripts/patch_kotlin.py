@@ -1282,7 +1282,6 @@ replace_once(
                     )''',
 '''    if (tampilkanBeranda) {
         DashboardUswah(
-        DashboardUswah(
             riwayat = riwayat,
             onPilihLayanan = { layanan ->
                 layananDipilih = layanan
