@@ -23,7 +23,7 @@ jobs:
 
       - name: Extract project
         run: |
-          unzip -o "UswahKasir_Prototipe_Awal(1).zip" -d extracted
+          unzip -o "UswahKasir_Lengkap.zip" -d extracted
           find extracted -name settings.gradle.kts
 
       - name: Fix Java Kotlin version
