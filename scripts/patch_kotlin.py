@@ -21,6 +21,12 @@ def replace_once(old, new, label):
     code = code.replace(old, new, 1)
 
 replace_once(
+    'import androidx.compose.ui.graphics.vector.ImageVector',
+    'import androidx.compose.ui.graphics.Color\\nimport androidx.compose.ui.graphics.vector.ImageVector',
+    "warna UI UswahKasir"
+)
+
+replace_once(
     '            MaterialTheme(colorScheme = lightColorScheme()) {',
     '''            MaterialTheme(
                 colorScheme = lightColorScheme(
