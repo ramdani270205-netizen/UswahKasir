@@ -69,67 +69,67 @@ jobs:
 
           replace_once(
               '    PULSA_TOKEN("Pulsa & Token"),',
-              '    PULSA("Pulsa"),\\n    TOKEN("Token PLN"),',
+              '    PULSA("Pulsa"),\n    TOKEN("Token PLN"),',
               "pisahkan menu pulsa dan token"
           )
 
           replace_once(
-              '                TabUtama.KASIR -> KasirScreen(\\n                    daftarTarif = daftarTarif,\\n                    tarifPulsaToken = tarifPulsaToken,\\n                    daftarAksesori = daftarAksesori,',
-              '                TabUtama.KASIR -> KasirScreen(\\n                    daftarTarif = daftarTarif,\\n                    daftarAksesori = daftarAksesori,',
+              '                TabUtama.KASIR -> KasirScreen(\n                    daftarTarif = daftarTarif,\n                    tarifPulsaToken = tarifPulsaToken,\n                    daftarAksesori = daftarAksesori,',
+              '                TabUtama.KASIR -> KasirScreen(\n                    daftarTarif = daftarTarif,\n                    daftarAksesori = daftarAksesori,',
               "hapus parameter tarif pulsa dari kasir"
           )
 
           replace_once(
-              '                TabUtama.TARIF -> TarifAdminScreen(\\n                    daftarPerKategori = daftarTarif,\\n                    tarifPulsaToken = tarifPulsaToken,\\n                    onUpdateTarifPulsaToken = { tarifPulsaToken = it }\\n                )',
-              '                TabUtama.TARIF -> TarifAdminScreen(\\n                    daftarPerKategori = daftarTarif\\n                )',
+              '                TabUtama.TARIF -> TarifAdminScreen(\n                    daftarPerKategori = daftarTarif,\n                    tarifPulsaToken = tarifPulsaToken,\n                    onUpdateTarifPulsaToken = { tarifPulsaToken = it }\n                )',
+              '                TabUtama.TARIF -> TarifAdminScreen(\n                    daftarPerKategori = daftarTarif\n                )',
               "hapus tarif tetap pulsa-token"
           )
 
           replace_once(
-              '    var tarifPulsaToken by remember { mutableLongStateOf(2_000L) }\\n\\n',
+              '    var tarifPulsaToken by remember { mutableLongStateOf(2_000L) }\n\n',
               '',
               "hapus state admin tetap"
           )
 
           replace_once(
-              '    tarifPulsaToken: Long,\\n    daftarAksesori: List<ProdukAksesoriUi>,',
+              '    tarifPulsaToken: Long,\n    daftarAksesori: List<ProdukAksesoriUi>,',
               '    daftarAksesori: List<ProdukAksesoriUi>,',
               "hapus parameter tarif dari KasirScreen"
           )
 
           replace_once(
-              '    var nominalText by remember { mutableStateOf("") }\\n    var catatanTujuan by remember { mutableStateOf("") }',
-              '    var nominalText by remember { mutableStateOf("") }\\n    var hargaModalText by remember { mutableStateOf("") }\\n    var hargaJualText by remember { mutableStateOf("") }\\n    var catatanTujuan by remember { mutableStateOf("") }',
+              '    var nominalText by remember { mutableStateOf("") }\n    var catatanTujuan by remember { mutableStateOf("") }',
+              '    var nominalText by remember { mutableStateOf("") }\n    var hargaModalText by remember { mutableStateOf("") }\n    var hargaJualText by remember { mutableStateOf("") }\n    var catatanTujuan by remember { mutableStateOf("") }',
               "tambah input harga pulsa-token"
           )
 
           replace_once(
-              '    val nominal = nominalText.toLongOrNull() ?: 0L\\n    val produkAksesori = daftarAksesori.firstOrNull { it.id == aksesoriDipilihId }',
-              '    val nominal = nominalText.toLongOrNull() ?: 0L\\n    val hargaModal = hargaModalText.toLongOrNull() ?: 0L\\n    val hargaJual = hargaJualText.toLongOrNull() ?: 0L\\n    val labaPulsaToken = hargaJual - hargaModal\\n    val produkAksesori = daftarAksesori.firstOrNull { it.id == aksesoriDipilihId }',
+              '    val nominal = nominalText.toLongOrNull() ?: 0L\n    val produkAksesori = daftarAksesori.firstOrNull { it.id == aksesoriDipilihId }',
+              '    val nominal = nominalText.toLongOrNull() ?: 0L\n    val hargaModal = hargaModalText.toLongOrNull() ?: 0L\n    val hargaJual = hargaJualText.toLongOrNull() ?: 0L\n    val labaPulsaToken = hargaJual - hargaModal\n    val produkAksesori = daftarAksesori.firstOrNull { it.id == aksesoriDipilihId }',
               "hitung selisih harga pulsa-token"
           )
 
           replace_once(
-              '        JenisLayanan.PULSA_TOKEN -> if (nominal > 0L) tarifPulsaToken else 0L\\n',
+              '        JenisLayanan.PULSA_TOKEN -> if (nominal > 0L) tarifPulsaToken else 0L\n',
               '',
               "hapus tarif pulsa-token"
           )
 
           replace_once(
-              '    val totalBayar = if (layananDipilih == JenisLayanan.AKSESORI) {\\n        (produkAksesori?.hargaJual ?: 0L) * qtyAksesori\\n    } else {\\n        nominal + biayaAdmin\\n    }',
-              '    val totalBayar = when (layananDipilih) {\\n        JenisLayanan.AKSESORI -> (produkAksesori?.hargaJual ?: 0L) * qtyAksesori\\n        JenisLayanan.PULSA, JenisLayanan.TOKEN -> hargaJual\\n        else -> nominal + biayaAdmin\\n    }',
+              '    val totalBayar = if (layananDipilih == JenisLayanan.AKSESORI) {\n        (produkAksesori?.hargaJual ?: 0L) * qtyAksesori\n    } else {\n        nominal + biayaAdmin\n    }',
+              '    val totalBayar = when (layananDipilih) {\n        JenisLayanan.AKSESORI -> (produkAksesori?.hargaJual ?: 0L) * qtyAksesori\n        JenisLayanan.PULSA, JenisLayanan.TOKEN -> hargaJual\n        else -> nominal + biayaAdmin\n    }',
               "total bayar pulsa-token memakai harga jual"
           )
 
           replace_once(
-              '                                layananDipilih = layanan\\n                                expandedLayanan = false',
-              '                                layananDipilih = layanan\\n                                if (layanan == JenisLayanan.PULSA || layanan == JenisLayanan.TOKEN) {\\n                                    aplikasiDipilih = "Bukalapak"\\n                                }\\n                                expandedLayanan = false',
+              '                                layananDipilih = layanan\n                                expandedLayanan = false',
+              '                                layananDipilih = layanan\n                                if (layanan == JenisLayanan.PULSA || layanan == JenisLayanan.TOKEN) {\n                                    aplikasiDipilih = "Bukalapak"\n                                }\n                                expandedLayanan = false',
               "set provider awal pulsa-token"
           )
 
           replace_once(
               '                    daftarAplikasi.forEach { app ->',
-              '                    val pilihanAplikasi = if (layananDipilih == JenisLayanan.PULSA || layananDipilih == JenisLayanan.TOKEN) {\\n                        listOf("Bukalapak", "Propana")\\n                    } else daftarAplikasi\\n                    pilihanAplikasi.forEach { app ->',
+              '                    val pilihanAplikasi = if (layananDipilih == JenisLayanan.PULSA || layananDipilih == JenisLayanan.TOKEN) {\n                        listOf("Bukalapak", "Propana")\n                    } else daftarAplikasi\n                    pilihanAplikasi.forEach { app ->',
               "batasi dropdown pulsa-token"
           )
 
@@ -218,8 +218,8 @@ jobs:
           replace_once(oldForm, newForm, "form harga modal dan jual")
 
           replace_once(
-              '                    if (layananDipilih != JenisLayanan.AKSESORI) {\\n                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {\\n                            Text("Nominal Pokok")\\n                            Text(formatRupiah(nominal), fontWeight = FontWeight.Medium)\\n                        }\\n                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {\\n                            Text("Biaya Admin")\\n                            Text(formatRupiah(biayaAdmin), fontWeight = FontWeight.Medium)\\n                        }\\n                    } else {',
-              '                    if (layananDipilih == JenisLayanan.PULSA || layananDipilih == JenisLayanan.TOKEN) {\\n                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {\\n                            Text("Harga Modal")\\n                            Text(formatRupiah(hargaModal), fontWeight = FontWeight.Medium)\\n                        }\\n                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {\\n                            Text("Harga Jual")\\n                            Text(formatRupiah(hargaJual), fontWeight = FontWeight.Medium)\\n                        }\\n                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {\\n                            Text("Profit")\\n                            Text(formatRupiah(labaPulsaToken), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)\\n                        }\\n                    } else if (layananDipilih != JenisLayanan.AKSESORI) {\\n                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {\\n                            Text("Nominal Pokok")\\n                            Text(formatRupiah(nominal), fontWeight = FontWeight.Medium)\\n                        }\\n                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {\\n                            Text("Biaya Admin")\\n                            Text(formatRupiah(biayaAdmin), fontWeight = FontWeight.Medium)\\n                        }\\n                    } else {',
+              '                    if (layananDipilih != JenisLayanan.AKSESORI) {\n                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {\n                            Text("Nominal Pokok")\n                            Text(formatRupiah(nominal), fontWeight = FontWeight.Medium)\n                        }\n                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {\n                            Text("Biaya Admin")\n                            Text(formatRupiah(biayaAdmin), fontWeight = FontWeight.Medium)\n                        }\n                    } else {',
+              '                    if (layananDipilih == JenisLayanan.PULSA || layananDipilih == JenisLayanan.TOKEN) {\n                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {\n                            Text("Harga Modal")\n                            Text(formatRupiah(hargaModal), fontWeight = FontWeight.Medium)\n                        }\n                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {\n                            Text("Harga Jual")\n                            Text(formatRupiah(hargaJual), fontWeight = FontWeight.Medium)\n                        }\n                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {\n                            Text("Profit")\n                            Text(formatRupiah(labaPulsaToken), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)\n                        }\n                    } else if (layananDipilih != JenisLayanan.AKSESORI) {\n                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {\n                            Text("Nominal Pokok")\n                            Text(formatRupiah(nominal), fontWeight = FontWeight.Medium)\n                        }\n                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {\n                            Text("Biaya Admin")\n                            Text(formatRupiah(biayaAdmin), fontWeight = FontWeight.Medium)\n                        }\n                    } else {',
               "tampilkan modal-jual-profit"
           )
 
@@ -303,8 +303,8 @@ jobs:
           replace_once(oldSave, newSave, "simpan transaksi pulsa-token")
 
           replace_once(
-              'fun TarifAdminScreen(\\n    daftarPerKategori: MutableMap<KategoriTarif, List<RentangAdminUi>>,\\n    tarifPulsaToken: Long,\\n    onUpdateTarifPulsaToken: (Long) -> Unit\\n)',
-              'fun TarifAdminScreen(\\n    daftarPerKategori: MutableMap<KategoriTarif, List<RentangAdminUi>>\\n)',
+              'fun TarifAdminScreen(\n    daftarPerKategori: MutableMap<KategoriTarif, List<RentangAdminUi>>,\n    tarifPulsaToken: Long,\n    onUpdateTarifPulsaToken: (Long) -> Unit\n)',
+              'fun TarifAdminScreen(\n    daftarPerKategori: MutableMap<KategoriTarif, List<RentangAdminUi>>\n)',
               "hapus parameter tarif pulsa-token di pengaturan"
           )
 
