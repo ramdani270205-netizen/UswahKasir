@@ -1701,6 +1701,18 @@ replace_once(
     "tombol Back HP kembali ke Beranda"
 )
 
+# After each valid transaction is saved, return to the service dashboard.
+replace_once(
+    '                            pesanSnackbar = "Transaksi aksesori tersimpan & stok diperbarui."',
+    '                            pesanSnackbar = "Transaksi aksesori tersimpan & stok diperbarui."\n                            tampilkanBeranda = true',
+    "kembali ke Beranda setelah penjualan aksesori"
+)
+replace_once(
+    '                            pesanSnackbar = "Transaksi berhasil dicatat!"',
+    '                            pesanSnackbar = "Transaksi berhasil dicatat!"\n                            tampilkanBeranda = true',
+    "kembali ke Beranda setelah transaksi berhasil"
+)
+
 # Persist all patches, including the Android system BackHandler patch above.
 source.write_text(code, encoding="utf-8")
 print("PATCH_USWAH_BACKHANDLER_PERSISTED")
