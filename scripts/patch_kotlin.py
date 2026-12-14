@@ -2367,3 +2367,305 @@ replace_once(
 # Persist all patches, including Voucher and Kartu Perdana additions above.
 source.write_text(code, encoding="utf-8")
 print("PATCH_USWAH_VOUCHER_PERDANA_SUCCESS")
+
+
+# Follow-up: real voucher/perdana checkout, editable inventory, and split turnover.
+replace_once(
+'''fun KatalogOperatorScreen(jenis: String, onBack: () -> Unit) {''',
+'''fun KatalogOperatorScreen(
+    jenis: String,
+    onBack: () -> Unit,
+    onBayar: (org.json.JSONObject) -> Unit
+) {''',
+    "callback pembayaran voucher dan perdana"
+)
+replace_once(
+'''    val produkTersedia = remember(jenis) {
+        val raw = context.getSharedPreferences("uswah_produk", android.content.Context.MODE_PRIVATE)
+            .getString("produk", "[]") ?: "[]"
+        runCatching {
+            val arr = org.json.JSONArray(raw)
+            (0 until arr.length()).map { arr.getJSONObject(it) }
+                .filter { it.optString("jenis") == jenis && it.optInt("stok") > 0 }
+        }.getOrDefault(emptyList())
+    }''',
+'''    var produkTersedia by remember(jenis) {
+        mutableStateOf(runCatching {
+            val raw = context.getSharedPreferences("uswah_produk", android.content.Context.MODE_PRIVATE)
+                .getString("produk", "[]") ?: "[]"
+            val arr = org.json.JSONArray(raw)
+            (0 until arr.length()).map { arr.getJSONObject(it) }
+                .filter { it.optString("jenis") == jenis && it.optInt("stok") > 0 }
+        }.getOrDefault(emptyList()))
+    }''',
+    "stok katalog bisa diperbarui setelah pembayaran"
+)
+replace_once(
+'''                if (kuotaDipilih != null) {
+                    Surface(color = Color(0xFFE2F7EF), shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth()) {
+                        Text("Dipilih: " + dipilih + " • " + kuotaDipilih,
+                            modifier = Modifier.padding(14.dp), color = Color(0xFF08745D), fontWeight = FontWeight.Bold)
+                    }
+                }''',
+'''                val produkDipilih = paketOperator.firstOrNull {
+                    it.optString("kuota").ifBlank { it.optString("nama") } == kuotaDipilih
+                }
+                produkDipilih?.let { item ->
+                    ElevatedCard(modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.elevatedCardColors(containerColor = Color(0xFFEAF4FF))) {
+                        Column(Modifier.fillMaxWidth().padding(15.dp),
+                            verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                            Text(item.optString("nama"), fontWeight = FontWeight.ExtraBold,
+                                style = MaterialTheme.typography.titleMedium)
+                            Text("Modal: " + formatRupiah(item.optLong("modal")) +
+                                "  •  Harga jual: " + formatRupiah(item.optLong("jual")))
+                            Text("Stok tersedia: " + item.optInt("stok"),
+                                color = Color(0xFF08745D), fontWeight = FontWeight.SemiBold)
+                            Button(
+                                onClick = {
+                                    val stokSaatIni = item.optInt("stok")
+                                    if (stokSaatIni > 0) {
+                                        val modalProduk = item.optLong("modal")
+                                        val jualProduk = item.optLong("jual")
+                                        if (jualProduk <= 0L || modalProduk < 0L) return@Button
+                                        val idProduk = item.optLong("id", System.currentTimeMillis())
+                                        val semua = runCatching {
+                                            val raw = context.getSharedPreferences("uswah_produk", android.content.Context.MODE_PRIVATE)
+                                                .getString("produk", "[]") ?: "[]"
+                                            val arr = org.json.JSONArray(raw)
+                                            (0 until arr.length()).map { arr.getJSONObject(it) }
+                                        }.getOrDefault(emptyList())
+                                        val index = semua.indexOfFirst {
+                                            it.optLong("id", -1L) == idProduk ||
+                                                (it === item)
+                                        }
+                                        if (index >= 0) {
+                                            val terjual = org.json.JSONObject(semua[index].toString())
+                                            terjual.put("id", idProduk)
+                                            terjual.put("stok", stokSaatIni - 1)
+                                            val diperbarui = semua.toMutableList()
+                                            diperbarui[index] = terjual
+                                            val arr = org.json.JSONArray()
+                                            diperbarui.forEach { arr.put(it) }
+                                            context.getSharedPreferences("uswah_produk", android.content.Context.MODE_PRIVATE)
+                                                .edit().putString("produk", arr.toString()).apply()
+                                            produkTersedia = produkTersedia.mapNotNull { p ->
+                                                if (p === item || p.optLong("id", -2L) == idProduk) {
+                                                    if (stokSaatIni - 1 > 0) terjual else null
+                                                } else p
+                                            }
+                                            onBayar(org.json.JSONObject(item.toString()).apply {
+                                                put("id", idProduk)
+                                            })
+                                            kuotaDipilih = null
+                                        }
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            ) { Text("Bayar • " + formatRupiah(item.optLong("jual"))) }
+                        }
+                    }
+                }''',
+    "tombol bayar dan pengurangan stok voucher perdana"
+)
+
+replace_once(
+'''            "Voucher" -> KatalogOperatorScreen("Voucher", onBack = { halamanKatalog = null })
+            "Kartu Perdana" -> KatalogOperatorScreen("Kartu Perdana", onBack = { halamanKatalog = null })''',
+'''            "Voucher" -> KatalogOperatorScreen(
+                "Voucher",
+                onBack = { halamanKatalog = null },
+                onBayar = { produk ->
+                    val modalProduk = produk.optLong("modal")
+                    val jualProduk = produk.optLong("jual")
+                    val waktuBayar = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale("in", "ID")).format(Date())
+                    onSimpanTransaksi(
+                        TransaksiKasir(
+                            id = (System.currentTimeMillis() % 1_000_000).toInt(),
+                            waktu = waktuBayar,
+                            layanan = "Voucher",
+                            detail = produk.optString("operator") + " • " + produk.optString("nama"),
+                            nominalPokok = modalProduk,
+                            biayaAdminAtauLaba = jualProduk - modalProduk,
+                            totalBayar = jualProduk,
+                            hargaModal = modalProduk,
+                            hargaJual = jualProduk
+                        ), null, 0
+                    )
+                    tampilkanBeranda = true
+                    halamanKatalog = null
+                }
+            )
+            "Kartu Perdana" -> KatalogOperatorScreen(
+                "Kartu Perdana",
+                onBack = { halamanKatalog = null },
+                onBayar = { produk ->
+                    val modalProduk = produk.optLong("modal")
+                    val jualProduk = produk.optLong("jual")
+                    val waktuBayar = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale("in", "ID")).format(Date())
+                    onSimpanTransaksi(
+                        TransaksiKasir(
+                            id = (System.currentTimeMillis() % 1_000_000).toInt(),
+                            waktu = waktuBayar,
+                            layanan = "Kartu Perdana",
+                            detail = produk.optString("operator") + " • " + produk.optString("nama"),
+                            nominalPokok = modalProduk,
+                            biayaAdminAtauLaba = jualProduk - modalProduk,
+                            totalBayar = jualProduk,
+                            hargaModal = modalProduk,
+                            hargaJual = jualProduk
+                        ), null, 0
+                    )
+                    tampilkanBeranda = true
+                    halamanKatalog = null
+                }
+            )''',
+    "simpan pembayaran voucher perdana ke riwayat kasir"
+)
+
+replace_once(
+'''    var stok by remember { mutableStateOf("") }
+    val context = LocalContext.current''',
+'''    var stok by remember { mutableStateOf("") }
+    var editIndex by remember { mutableStateOf<Int?>(null) }
+    val context = LocalContext.current''',
+    "state mode edit produk voucher perdana"
+)
+replace_once(
+'''                produkTab.forEach { p ->
+                    ElevatedCard(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(p.optString("nama"), fontWeight = FontWeight.Bold)
+                            Text(p.optString("operator") + " • " + p.optString("kuota"))
+                            Text("Modal Rp" + p.optString("modal") + " | Jual Rp" + p.optString("jual") + " | Stok " + p.optInt("stok"))
+                        }
+                    }
+                }''',
+'''                produkTab.forEach { p ->
+                    ElevatedCard(
+                        onClick = {
+                            editIndex = daftarProduk.indexOf(p)
+                            operator = p.optString("operator", "Telkomsel")
+                            nama = p.optString("nama")
+                            kuota = p.optString("kuota")
+                            modal = p.optString("modal")
+                            jual = p.optString("jual")
+                            stok = p.optInt("stok").toString()
+                            showForm = true
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(p.optString("nama"), modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold)
+                                Text("EDIT", color = MaterialTheme.colorScheme.primary,
+                                    style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                            }
+                            Text(p.optString("operator") + " • " + p.optString("kuota"))
+                            Text("Modal " + formatRupiah(p.optLong("modal")) +
+                                " | Jual " + formatRupiah(p.optLong("jual")) + " | Stok " + p.optInt("stok"))
+                            Text("Ketuk untuk ubah stok atau harga",
+                                style = MaterialTheme.typography.labelSmall, color = Color(0xFF64748B))
+                        }
+                    }
+                }''',
+    "kartu produk bisa dibuka untuk edit stok dan harga"
+)
+replace_once(
+'''        AlertDialog(onDismissRequest = { showForm = false }, title = { Text("Tambah " + tab) },''',
+'''        AlertDialog(onDismissRequest = { showForm = false }, title = {
+            Text(if (editIndex == null) "Tambah " + tab else "Edit " + tab)
+        },''',
+    "judul dialog tambah atau edit"
+)
+replace_once(
+'''                    val item = org.json.JSONObject().apply {
+                        put("jenis", tab); put("operator", operator); put("nama", nama)
+                        put("kuota", kuota.ifBlank { nama }); put("modal", modal); put("jual", jual)
+                        put("stok", stok.toIntOrNull() ?: 0)
+                    }
+                    daftarProduk = daftarProduk + item
+                    val arr = org.json.JSONArray()
+                    daftarProduk.forEach { arr.put(it) }''',
+'''                    val item = org.json.JSONObject().apply {
+                        val indexEdit = editIndex
+                        val dataLama = indexEdit?.let { daftarProduk.getOrNull(it) }
+                        put("id", dataLama?.optLong("id")?.takeIf { it > 0L } ?: (System.currentTimeMillis() + (indexEdit ?: 0)))
+                        put("jenis", tab); put("operator", operator); put("nama", nama)
+                        put("kuota", kuota.ifBlank { nama }); put("modal", modal.toLongOrNull() ?: 0L)
+                        put("jual", jual.toLongOrNull() ?: 0L)
+                        put("stok", stok.toIntOrNull() ?: 0)
+                    }
+                    daftarProduk = if (editIndex != null && editIndex!! in daftarProduk.indices) {
+                        daftarProduk.toMutableList().also { it[editIndex!!] = item }
+                    } else daftarProduk + item
+                    val arr = org.json.JSONArray()
+                    daftarProduk.forEach { arr.put(it) }''',
+    "simpan perubahan produk tanpa duplikasi"
+)
+replace_once(
+'''                    nama = ""; kuota = ""; modal = ""; jual = ""; stok = ""
+                    showForm = false''',
+'''                    nama = ""; kuota = ""; modal = ""; jual = ""; stok = ""
+                    editIndex = null
+                    showForm = false''',
+    "reset form edit setelah simpan"
+)
+replace_once(
+'''            dismissButton = { TextButton(onClick = { showForm = false }) { Text("Batal") } }''',
+'''            dismissButton = { TextButton(onClick = {
+                showForm = false
+                editIndex = null
+                nama = ""; kuota = ""; modal = ""; jual = ""; stok = ""
+            }) { Text("Batal") } }''',
+    "reset mode edit saat batal"
+)
+
+replace_once(
+'''                val omzet = itemsTanggal.sumOf { it.totalBayar }
+                val profit = itemsTanggal.sumOf { it.biayaAdminAtauLaba }
+                Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Text("Omzet  " + formatRupiah(omzet), fontWeight = FontWeight.Bold)
+                    Text("Profit / Admin  " + formatRupiah(profit), fontWeight = FontWeight.Bold,
+                        color = Color(0xFF07836D))''',
+'''                val omzetTransaksi = itemsTanggal.filter {
+                    it.layanan.startsWith("Top Up") || it.layanan.startsWith("Transfer") ||
+                        it.layanan.startsWith("Tarik Tunai") || it.layanan.startsWith("Token") ||
+                        it.layanan.startsWith("Pulsa")
+                }.sumOf { it.totalBayar }
+                val omzetFisik = itemsTanggal.filter {
+                    it.layanan.startsWith("Voucher") || it.layanan.startsWith("Kartu Perdana") ||
+                        it.layanan.startsWith("Aksesori")
+                }.sumOf { it.totalBayar }
+                val omzet = omzetTransaksi + omzetFisik
+                val profit = itemsTanggal.sumOf { it.biayaAdminAtauLaba }
+                Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Text("Total Omzet  " + formatRupiah(omzet), fontWeight = FontWeight.ExtraBold)
+                    ElevatedCard(modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.elevatedCardColors(containerColor = Color(0xFFE8F1FF))) {
+                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text("OMZET TRANSAKSI", fontWeight = FontWeight.Bold, color = Color(0xFF2457A6))
+                            Text(formatRupiah(omzetTransaksi), fontWeight = FontWeight.ExtraBold,
+                                style = MaterialTheme.typography.titleLarge)
+                            Text("Top up • Transfer bank • Tarik tunai • Token • Pulsa/kuota",
+                                style = MaterialTheme.typography.labelSmall, color = Color(0xFF64748B))
+                        }
+                    }
+                    ElevatedCard(modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.elevatedCardColors(containerColor = Color(0xFFE2F7EF))) {
+                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text("OMZET FISIK", fontWeight = FontWeight.Bold, color = Color(0xFF08745D))
+                            Text(formatRupiah(omzetFisik), fontWeight = FontWeight.ExtraBold,
+                                style = MaterialTheme.typography.titleLarge)
+                            Text("Voucher • Aksesori • Kartu perdana",
+                                style = MaterialTheme.typography.labelSmall, color = Color(0xFF64748B))
+                        }
+                    }
+                    Text("Profit / Admin  " + formatRupiah(profit), fontWeight = FontWeight.Bold,
+                        color = Color(0xFF07836D))''',
+    "pisahkan omzet transaksi dan omzet fisik pada laporan harian"
+)
+
+source.write_text(code, encoding="utf-8")
+print("PATCH_USWAH_VOUCHER_CHECKOUT_REPORT_SUCCESS")
