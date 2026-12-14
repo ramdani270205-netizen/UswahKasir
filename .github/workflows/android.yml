@@ -8,37 +8,66 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+    
+steps:
+  - name: Checkout repository
+    uses: actions/checkout@v4
 
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
+  - name: Setup Java
+    uses: actions/setup-java@v4
+    with:
+      distribution: temurin
+      java-version: '17'
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+  - name: Setup Gradle
+    uses: gradle/actions/setup-gradle@v4
 
-      - name: Extract project
-        run: |
-          unzip -o "UswahKasir_Lengkap.zip" -d extracted
-          find extracted -name settings.gradle.kts
+  - name: Extract project
+    run: |
+      unzip -o "UswahKasir_Lengkap.zip" -d extracted
 
-      - name: Fix Java Kotlin version
-        run: |
-          FILE=$(find extracted -path '*/app/build.gradle.kts' | head -n 1)
-          if [ -z "$FILE" ]; then
-            echo "File app/build.gradle.kts tidak ditemukan"
-            exit 1
-          fi
-          cat >> "$FILE" <<'EOF'
+      PROJECT_DIR=$(dirname "$(find extracted -name settings.gradle.kts -print -quit)")
 
-          android {
-              compileOptions {
-                  sourceCompatibility = JavaVersion.VERSION_17
-                  targetCompatibility = JavaVersion.VERSION_17
+      if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/app/src/main/AndroidManifest.xml" ]; then
+        echo "Struktur proyek Android tidak ditemukan!"
+        find extracted -maxdepth 6 -type f
+        exit 1
+      fi
+
+      echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+      echo "Project ditemukan: $PROJECT_DIR"
+
+  - name: Fix Java Kotlin version
+    run: |
+      FILE="$PROJECT_DIR/app/build.gradle.kts"
+
+      if [ ! -f "$FILE" ]; then
+        echo "File app/build.gradle.kts tidak ditemukan"
+        exit 1
+      fi
+
+      cat >> "$FILE" <<'EOF'
+
+      android {
+          compileOptions {
+              sourceCompatibility = JavaVersion.VERSION_17
+              targetCompatibility = JavaVersion.VERSION_17
+          }
+      }
+      EOF
+
+  - name: Build APK
+    run: |
+      cd "$PROJECT_DIR"
+      chmod +x gradlew
+      ./gradlew assembleDebug
+
+  - name: Upload APK
+    uses: actions/upload-artifact@v4
+    with:
+      name: UswahKasir-APK
+      path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
+
               }
           }
 
