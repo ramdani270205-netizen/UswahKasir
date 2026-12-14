@@ -1171,3 +1171,68 @@ replace_once(
 
 source.write_text(code, encoding="utf-8")
 print("PATCH_USWAH_TARIK_TUNAI_QURAN_HEADER_SUCCESS")
+
+
+// Dashboard header: make Al-Insyirah verse 6 the main elegant calligraphy feature.
+replace_once(
+'''                            Text(
+                                "UswahKasir",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Color.White
+                            )
+                            Text(
+                                "إِنَّ مَعَ الْعُسْرِ يُسْرًا",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFFFFD66B)
+                            )
+                            Text(
+                                "“Maka sesungguhnya bersama kesulitan ada kemudahan.”  •  QS. Al-Insyirah: 6",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color(0xFFE5EEFF)
+                            )''',
+'''                            Text(
+                                "✦  QS. AL-INSYIRAH : 6  ✦",
+                                modifier = Modifier.fillMaxWidth(),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color(0xFFFFDFA0),
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                            )
+                            Text(
+                                "إِنَّ مَعَ الْعُسْرِ يُسْرًا",
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                                style = MaterialTheme.typography.headlineMedium,
+                                fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFFFFD66B),
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                lineHeight = MaterialTheme.typography.headlineMedium.lineHeight
+                            )
+                            Box(
+                                modifier = Modifier.fillMaxWidth(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Surface(
+                                    modifier = Modifier.size(width = 76.dp, height = 1.dp),
+                                    color = Color(0xFFB99552)
+                                ) {}
+                            }
+                            Text(
+                                "Sesungguhnya bersama kesulitan ada kemudahan.",
+                                modifier = Modifier.fillMaxWidth(),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color(0xFFE5EEFF),
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                            )
+                            Text(
+                                "UswahKasir",
+                                modifier = Modifier.fillMaxWidth(),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Color.White,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                            )''',
+    "kaligrafi utama Al-Insyirah ayat 6 di dashboard"
+)
