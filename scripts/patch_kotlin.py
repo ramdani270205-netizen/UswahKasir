@@ -1707,11 +1707,11 @@ replace_once(
     '                            pesanSnackbar = "Transaksi aksesori tersimpan & stok diperbarui."\n                            tampilkanBeranda = true',
     "kembali ke Beranda setelah penjualan aksesori"
 )
-replace_once(
-    '                            pesanSnackbar = "Transaksi berhasil dicatat!"',
-    '                            pesanSnackbar = "Transaksi berhasil dicatat!"\n                            tampilkanBeranda = true',
-    "kembali ke Beranda setelah transaksi berhasil"
-)
+old_success_message = '                            pesanSnackbar = "Transaksi berhasil dicatat!"'
+new_success_message = old_success_message + '\n                            tampilkanBeranda = true'
+if code.count(old_success_message) != 2:
+    raise SystemExit("Patch kembali ke Beranda gagal: jumlah blok transaksi berhasil bukan 2.")
+code = code.replace(old_success_message, new_success_message)
 
 # Persist all patches, including the Android system BackHandler patch above.
 source.write_text(code, encoding="utf-8")
