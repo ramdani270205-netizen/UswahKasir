@@ -57,6 +57,13 @@ jobs:
 
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
+      - name: Export source for inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: UswahKasir-source-inspection
+          path: ${{ env.PROJECT_DIR }}/app/src/main/java/com/uswahkasir/MainActivity.kt
+          if-no-files-found: error
+
       - name: Build APK
         run: |
           cd "$PROJECT_DIR"
