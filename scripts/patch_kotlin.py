@@ -355,16 +355,14 @@ replace_once(
 
 
 replace_once(
-'''                title = { Text("Riwayat Transaksi", fontWeight = FontWeight.SemiBold) },
-            )''',
+'''                title = { Text("Riwayat Transaksi", fontWeight = FontWeight.SemiBold) },''',
 '''                title = { Text("Riwayat Transaksi", fontWeight = FontWeight.SemiBold, color = Color.White) },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Color(0xFF102B59),
                     titleContentColor = Color.White,
                     navigationIconContentColor = Color.White,
                     actionIconContentColor = Color.White
-                )
-            )''',
+                ),''',
     "header riwayat navy dan teks putih"
 )
 replace_once(
