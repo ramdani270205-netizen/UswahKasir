@@ -853,3 +853,188 @@ replace_once(
 )
 source.write_text(code, encoding="utf-8")
 print("PATCH_USWAH_ACCESSORY_SELL_CLICK_SUCCESS")
+
+
+# Revamp menu Kasir: layanan berupa kartu pilihan dan provider sesuai jenis layanan.
+replace_once(
+    '    PULSA("Pulsa"),',
+    '    PULSA("Pulsa / Kuota Elektrik"),',
+    "label pulsa dan kuota elektrik"
+)
+
+replace_once(
+'''val daftarAplikasi = listOf(
+    "DANA", "GoPay", "ShopeePay", "OVO",
+    "BCA Mobile", "BRImo", "BNI Mobile", "SeaBank",
+    "BukuAgent", "BukuPay", "Bukalapak", "Propana"
+)''',
+'''val daftarEwallet = listOf(
+    "DANA", "GoPay", "OVO", "ShopeePay", "LinkAja",
+    "AstraPay", "iSaku", "Sakuku", "DOKU Wallet", "MotionPay"
+)
+val daftarBank = listOf(
+    "BCA", "BRI", "BNI", "Mandiri", "BTN", "CIMB Niaga",
+    "Danamon", "PermataBank", "BSI", "SeaBank", "Bank Jago", "Bank Neo"
+)
+val daftarSumberTarikTunai = listOf(
+    "Bukalapak", "Propana", "DANA", "GoPay", "OVO", "ShopeePay",
+    "LinkAja", "BCA", "BRI", "BNI", "Mandiri", "SeaBank", "Bank Jago", "BSI"
+)''',
+    "daftar provider ewallet bank dan tarik tunai"
+)
+
+replace_once(
+'''    var aplikasiDipilih by remember { mutableStateOf(daftarAplikasi.first()) }''',
+'''    var aplikasiDipilih by remember { mutableStateOf(daftarEwallet.first()) }''',
+    "default provider ewallet"
+)
+
+replace_once(
+'''            ExposedDropdownMenuBox(
+                expanded = expandedLayanan,
+                onExpandedChange = { expandedLayanan = !expandedLayanan }
+            ) {
+                OutlinedTextField(
+                    value = layananDipilih.label,
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("Jenis Layanan") },
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedLayanan) },
+                    modifier = Modifier
+                        .menuAnchor()
+                        .fillMaxWidth()
+                )
+                ExposedDropdownMenu(
+                    expanded = expandedLayanan,
+                    onDismissRequest = { expandedLayanan = false }
+                ) {
+                    JenisLayanan.entries.forEach { layanan ->
+                        DropdownMenuItem(
+                            text = { Text(layanan.label) },
+                            onClick = {
+                                layananDipilih = layanan
+                                if (layanan == JenisLayanan.PULSA || layanan == JenisLayanan.TOKEN) {
+                                    aplikasiDipilih = "Bukalapak"
+                                }
+                                expandedLayanan = false
+                            }
+                        )
+                    }
+                }
+            }''',
+'''            Text(
+                "Pilih Layanan Kasir",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+            JenisLayanan.entries.chunked(2).forEach { barisLayanan ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    barisLayanan.forEach { layanan ->
+                        val terpilih = layananDipilih == layanan
+                        ElevatedCard(
+                            onClick = {
+                                layananDipilih = layanan
+                                aplikasiDipilih = when (layanan) {
+                                    JenisLayanan.TOP_UP_EWALLET -> daftarEwallet.first()
+                                    JenisLayanan.TRANSFER_BANK -> daftarBank.first()
+                                    JenisLayanan.TARIK_TUNAI -> daftarSumberTarikTunai.first()
+                                    JenisLayanan.PULSA, JenisLayanan.TOKEN -> "Bukalapak"
+                                    JenisLayanan.AKSESORI -> aplikasiDipilih
+                                }
+                            },
+                            modifier = Modifier.weight(1f).height(88.dp),
+                            shape = RoundedCornerShape(16.dp),
+                            colors = CardDefaults.elevatedCardColors(
+                                containerColor = if (terpilih)
+                                    MaterialTheme.colorScheme.primaryContainer
+                                else MaterialTheme.colorScheme.surface
+                            )
+                        ) {
+                            Column(
+                                modifier = Modifier.fillMaxSize().padding(10.dp),
+                                verticalArrangement = Arrangement.Center,
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    when (layanan) {
+                                        JenisLayanan.TOP_UP_EWALLET -> "💳"
+                                        JenisLayanan.TRANSFER_BANK -> "🏦"
+                                        JenisLayanan.TARIK_TUNAI -> "💵"
+                                        JenisLayanan.PULSA -> "📱"
+                                        JenisLayanan.TOKEN -> "⚡"
+                                        JenisLayanan.AKSESORI -> "🎧"
+                                    },
+                                    style = MaterialTheme.typography.titleLarge
+                                )
+                                Text(
+                                    layanan.label,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = if (terpilih) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (terpilih) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                )
+                            }
+                        }
+                    }
+                    if (barisLayanan.size == 1) Spacer(Modifier.weight(1f))
+                }
+            }''',
+    "ganti dropdown layanan dengan tombol kartu di kasir"
+)
+
+replace_once(
+'''                    OutlinedTextField(
+                        value = aplikasiDipilih,
+                        onValueChange = {},
+                        readOnly = true,
+                        label = { Text("Aplikasi / Provider") },''',
+'''                    val pilihanAplikasi = when (layananDipilih) {
+                        JenisLayanan.TOP_UP_EWALLET -> daftarEwallet
+                        JenisLayanan.TRANSFER_BANK -> daftarBank
+                        JenisLayanan.TARIK_TUNAI -> daftarSumberTarikTunai
+                        JenisLayanan.PULSA, JenisLayanan.TOKEN -> listOf("Bukalapak", "Propana")
+                        JenisLayanan.AKSESORI -> emptyList()
+                    }
+                    val labelPilihan = when (layananDipilih) {
+                        JenisLayanan.TOP_UP_EWALLET -> "Pilih E-Wallet"
+                        JenisLayanan.TRANSFER_BANK -> "Pilih Bank Tujuan"
+                        JenisLayanan.TARIK_TUNAI -> "Pilih Sumber / Provider"
+                        JenisLayanan.PULSA, JenisLayanan.TOKEN -> "Pilih Provider"
+                        JenisLayanan.AKSESORI -> "Provider"
+                    }
+                    OutlinedTextField(
+                        value = aplikasiDipilih,
+                        onValueChange = {},
+                        readOnly = true,
+                        label = { Text(labelPilihan) },''',
+    "dropdown provider sesuai layanan"
+)
+
+replace_once(
+'''                        val pilihanAplikasi = if (layananDipilih == JenisLayanan.PULSA || layananDipilih == JenisLayanan.TOKEN) {
+                        listOf("Bukalapak", "Propana")
+                    } else daftarAplikasi
+                    pilihanAplikasi.forEach { app ->''',
+'''                        pilihanAplikasi.forEach { app ->''',
+    "gunakan daftar dropdown terpilih"
+)
+
+# Rp100.000 harus masuk rentang admin Rp3.000 untuk semua layanan berbasis admin.
+replace_once(
+    'RentangAdminUi(1, 1_000, 300_000, 5_000),\n        RentangAdminUi(2, 300_001, 600_000, 6_000),',
+    'RentangAdminUi(1, 1_000, 99_999, 2_000),\n        RentangAdminUi(2, 100_000, 600_000, 3_000),',
+    "tarif transfer antar bank nominal 100 ribu"
+)
+replace_once(
+    'RentangAdminUi(1, 1_000, 300_000, 3_000),\n        RentangAdminUi(2, 300_001, 650_000, 5_000),',
+    'RentangAdminUi(1, 1_000, 99_999, 2_000),\n        RentangAdminUi(2, 100_000, 650_000, 3_000),',
+    "tarif transfer sesama bank nominal 100 ribu"
+)
+replace_once(
+    'RentangAdminUi(1, 1_000, 99_000, 2_000),\n        RentangAdminUi(2, 100_001, 350_000, 3_000),',
+    'RentangAdminUi(1, 1_000, 99_999, 2_000),\n        RentangAdminUi(2, 100_000, 350_000, 3_000),',
+    "tarif ewallet dan tarik tunai nominal 100 ribu"
+)
