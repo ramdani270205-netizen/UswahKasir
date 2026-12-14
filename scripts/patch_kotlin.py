@@ -1065,3 +1065,109 @@ replace_once(
 
 source.write_text(code, encoding="utf-8")
 print("PATCH_USWAH_KASIR_SERVICE_BUTTONS_SUCCESS")
+
+
+// Perhitungan Tarik Tunai: saldo masuk dikurangi biaya admin = uang tunai yang diserahkan.
+replace_once(
+    '    val totalBayar = when (layananDipilih) {\n        JenisLayanan.AKSESORI -> (produkAksesori?.hargaJual ?: 0L) * qtyAksesori\n        JenisLayanan.PULSA, JenisLayanan.TOKEN -> hargaJual\n        else -> nominal + biayaAdmin\n    }',
+    '    val uangTunaiKeluar = (nominal - biayaAdmin).coerceAtLeast(0L)\n    val totalBayar = when (layananDipilih) {\n        JenisLayanan.AKSESORI -> (produkAksesori?.hargaJual ?: 0L) * qtyAksesori\n        JenisLayanan.PULSA, JenisLayanan.TOKEN -> hargaJual\n        JenisLayanan.TARIK_TUNAI -> uangTunaiKeluar\n        else -> nominal + biayaAdmin\n    }',
+    "tarik tunai saldo masuk dikurangi admin"
+)
+
+replace_once(
+    'label = { Text("Nominal Transaksi (Rp)") },',
+    'label = { Text(if (layananDipilih == JenisLayanan.TARIK_TUNAI) "Saldo Masuk ke Akun (Rp)" else "Nominal Transaksi (Rp)") },',
+    "label saldo masuk tarik tunai"
+)
+
+replace_once(
+    '                            Text("Biaya Admin")\n                            Text(formatRupiah(biayaAdmin), fontWeight = FontWeight.Medium)\n                        }\n                    } else {',
+    '                            Text("Biaya Admin")\n                            Text(formatRupiah(biayaAdmin), fontWeight = FontWeight.Medium)\n                        }\n                        if (layananDipilih == JenisLayanan.TARIK_TUNAI) {\n                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {\n                                Text("Uang Tunai Keluar", fontWeight = FontWeight.Bold)\n                                Text(formatRupiah(uangTunaiKeluar), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)\n                            }\n                        }\n                    } else {',
+    "tampilkan uang tunai keluar"
+)
+
+replace_once(
+'''            TopAppBar(
+                title = {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(18.dp),
+                            color = Color(0xFF1769E0),
+                            modifier = Modifier.size(54.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text("✨", style = MaterialTheme.typography.headlineSmall)
+                            }
+                        }
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            Text(
+                                "SELAMAT DATANG",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Text(
+                                "UswahKasir",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                "Pelayanan ramah, transaksi lancar, rezeki bertambah ✨",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color(0xFFDCEAFF)
+                )
+            )''',
+'''            TopAppBar(
+                title = {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                        shape = RoundedCornerShape(18.dp),
+                        color = Color(0xFF102B59)
+                    ) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 13.dp),
+                            verticalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            Text(
+                                "UswahKasir",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Color.White
+                            )
+                            Text(
+                                "وَابْتَغُوا مِنْ فَضْلِ اللَّهِ",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFFFFD66B)
+                            )
+                            Text(
+                                "“Dan carilah karunia Allah.”  •  QS. Al-Jumu’ah: 10",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color(0xFFE5EEFF)
+                            )
+                        }
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color(0xFFF5F8FF)
+                )
+            )''',
+    "header islami dengan ayat motivasi kerja"
+)
+
+source.write_text(code, encoding="utf-8")
+print("PATCH_USWAH_TARIK_TUNAI_QURAN_HEADER_SUCCESS")
