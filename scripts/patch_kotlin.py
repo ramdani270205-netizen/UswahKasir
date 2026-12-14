@@ -1470,8 +1470,8 @@ fun KasirScreen(''',
 )
 
 replace_once(
-    'import androidx.compose.foundation.BorderStroke',
-    'import androidx.compose.foundation.BorderStroke\nimport androidx.compose.foundation.background',
+    'import androidx.compose.foundation.horizontalScroll',
+    'import androidx.compose.foundation.horizontalScroll\nimport androidx.compose.foundation.background',
     "import modifier background dashboard"
 )
 
