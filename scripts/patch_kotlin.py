@@ -2973,3 +2973,38 @@ replace_once(
 )
 source.write_text(code, encoding="utf-8")
 print("PATCH_USWAH_ROOT_INSETS_SUCCESS")
+
+
+# Beri jarak napas yang wajar dari app bar; konten jangan menempel di tepi atas.
+replace_once(
+    '''.padding(start = 12.dp, end = 12.dp, top = 2.dp, bottom = 12.dp)
+                .verticalScroll(rememberScrollState()),''',
+    '''.padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 12.dp)
+                .verticalScroll(rememberScrollState()),''',
+    "jarak atas katalog voucher dan perdana"
+)
+replace_once(
+    '''.padding(start = 12.dp, end = 12.dp, top = 2.dp, bottom = 4.dp)
+        ) {''',
+    '''.padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 4.dp)
+        ) {''',
+    "jarak atas laporan"
+)
+replace_once(
+    '''.padding(start = 12.dp, end = 12.dp, top = 0.dp, bottom = 4.dp)
+        ) {''',
+    '''.padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 4.dp)
+        ) {''',
+    "jarak atas riwayat"
+)
+replace_once(
+    '''.padding(top = 0.dp)
+        ) {
+            OutlinedTextField(''',
+    '''.padding(top = 12.dp)
+        ) {
+            OutlinedTextField(''',
+    "jarak atas aksesori"
+)
+source.write_text(code, encoding="utf-8")
+print("PATCH_USWAH_TOP_SPACING_BALANCED_SUCCESS")
