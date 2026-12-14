@@ -2967,3 +2967,118 @@ replace_once(
 
 source.write_text(code, encoding="utf-8")
 print("PATCH_USWAH_KALIGRAFI_HEADER_ATAS_SUCCESS")
+
+
+// Perbaikan posisi kaligrafi: letakkan banner DI LUAR TopAppBar agar tidak terpotong tinggi toolbar.
+replace_once(
+'''Scaffold(topBar = {
+        TopAppBar(title = { Column(horizontalAlignment = Alignment.Start) { HeaderAyatMenu(); Text(jenis, fontWeight = FontWeight.Bold) } },
+            navigationIcon = { TextButton(onClick = onBack) { Text("‹ Kembali") } })
+    }) { padding ->''',
+'''Scaffold(topBar = {
+        Column {
+            HeaderAyatMenu()
+            TopAppBar(title = { Text(jenis, fontWeight = FontWeight.Bold) },
+                navigationIcon = { TextButton(onClick = onBack) { Text("‹ Kembali") } })
+        }
+    }) { padding ->''',
+"banner katalog di luar TopAppBar"
+)
+replace_once(
+'''Scaffold(topBar = {
+        TopAppBar(title = { Column { HeaderAyatMenu(); Text("Edit Voucher & Perdana", fontWeight = FontWeight.Bold) } },
+            navigationIcon = { TextButton(onClick = onBack) { Text("‹ Kembali") } })
+    }) { padding ->''',
+'''Scaffold(topBar = {
+        Column {
+            HeaderAyatMenu()
+            TopAppBar(title = { Text("Edit Voucher & Perdana", fontWeight = FontWeight.Bold) },
+                navigationIcon = { TextButton(onClick = onBack) { Text("‹ Kembali") } })
+        }
+    }) { padding ->''',
+"banner edit voucher di luar TopAppBar"
+)
+replace_once(
+'''        topBar = {
+            TopAppBar(
+                title = { Column { HeaderAyatMenu(); Text("Riwayat Transaksi", fontWeight = FontWeight.SemiBold, color = Color.White) } },
+                colors = TopAppBarDefaults.topAppBarColors(''',
+'''        topBar = {
+            Column {
+                HeaderAyatMenu()
+                TopAppBar(
+                title = { Text("Riwayat Transaksi", fontWeight = FontWeight.SemiBold, color = Color.White) },
+                colors = TopAppBarDefaults.topAppBarColors(''',
+"banner riwayat di luar TopAppBar"
+)
+replace_once(
+'''                ),
+            )
+        }
+    ) { innerPadding ->''',
+'''                ),
+                )
+            }
+        }
+    ) { innerPadding ->''',
+"penutup kolom header riwayat"
+)
+replace_once(
+'''        topBar = {
+            TopAppBar(
+                title = {
+                    Column {
+                        HeaderAyatMenu()
+                        Text("Stok Aksesori", fontWeight = FontWeight.SemiBold, color = Color.White)''',
+'''        topBar = {
+            Column {
+                HeaderAyatMenu()
+                TopAppBar(
+                title = {
+                    Column {
+                        Text("Stok Aksesori", fontWeight = FontWeight.SemiBold, color = Color.White)''',
+"banner aksesori di luar TopAppBar"
+)
+replace_once(
+'''                    actionIconContentColor = Color.White
+                )
+            )
+        },
+        floatingActionButton = {''',
+'''                    actionIconContentColor = Color.White
+                )
+                )
+            }
+        },
+        floatingActionButton = {''',
+"penutup kolom header aksesori"
+)
+replace_once(
+'''    Scaffold(topBar = {
+        TopAppBar(
+            title = { Column {
+                HeaderAyatMenu()
+                Text(if (tanggalDipilih == null) "Laporan Harian" else "Laporan " + tanggalDipilih,
+                    fontWeight = FontWeight.Bold)
+            } },''',
+'''    Scaffold(topBar = {
+        Column {
+        HeaderAyatMenu()
+        TopAppBar(
+            title = { Text(if (tanggalDipilih == null) "Laporan Harian" else "Laporan " + tanggalDipilih,
+                fontWeight = FontWeight.Bold) },''',
+"banner laporan di luar TopAppBar"
+)
+replace_once(
+'''            } }
+        )
+    }) { innerPadding ->''',
+'''            } }
+        )
+        }
+    }) { innerPadding ->''',
+"penutup kolom header laporan"
+)
+
+source.write_text(code, encoding="utf-8")
+print("PATCH_USWAH_KALIGRAFI_FULL_VISIBLE_SUCCESS")
