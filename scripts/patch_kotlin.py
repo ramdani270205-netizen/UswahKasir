@@ -4,27 +4,7 @@ import sys
 source = Path(sys.argv[1]) / "app/src/main/java/com/uswahkasir/MainActivity.kt"
 code = source.read_text(encoding="utf-8")
 
-def replace_once(old, new, label):
-    global code
-    count = code.count(old)
-    if count == 0 and label in {
-        "header voucher navy dan rapat ke atas",
-        "rapatkan konten laporan ke atas",
-        "header laporan navy dan teks putih",
-        "tampilan kosong riwayat lebih menarik",
-        "tampilan kosong laporan lebih menarik"
-    }:
-        print(f"Lewati patch tampilan {label}: struktur sumber berbeda, lanjut patch lain.")
-        return
-    if count != 1:
-        raise SystemExit(f"Patch {label} gagal: ditemukan {count} bagian, harus tepat 1.")
-    code = code.replace(old, new, 1)
-
-replace_once(
-    'import androidx.compose.ui.graphics.vector.ImageVector',
-    'import androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.graphics.vector.ImageVector',
-    "warna UI UswahKasir"
-)
+def # Reverted experimental layout patch: header voucher navy dan rapat ke atas
 
 replace_once(
     '            MaterialTheme(colorScheme = lightColorScheme()) {',
@@ -428,16 +408,7 @@ replace_once(
             verticalArrangement = Arrangement.spacedBy(9.dp)) {''',
     "header voucher navy dan rapat ke atas"
 )
-replace_once(
-'''    }) { innerPadding ->
-        Column(Modifier.fillMaxSize().padding(innerPadding).padding(16.dp)) {
-            if (tanggalDipilih == null) {''',
-'''    }) { innerPadding ->
-        Column(Modifier.fillMaxSize().background(Color(0xFFF3F7FF))
-            .padding(innerPadding).padding(horizontal = 12.dp, vertical = 5.dp)) {
-            if (tanggalDipilih == null) {''',
-    "rapatkan konten laporan ke atas"
-)
+# Reverted experimental layout patch: rapatkan konten laporan ke atas
 replace_once(
 '''            actions = { TextButton(onClick = { bukaPengaturanTarif = true }) {
                 Icon(Icons.Outlined.Tune, contentDescription = null); Text(" Tarif")
@@ -455,72 +426,10 @@ replace_once(
         )''',
     "header laporan navy dan teks putih"
 )
-replace_once(
-'''                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(
-                        "Belum ada transaksi tercatat.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }''',
-'''                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                    ElevatedCard(
-                        modifier = Modifier.fillMaxWidth().padding(top = 18.dp),
-                        shape = RoundedCornerShape(20.dp),
-                        colors = CardDefaults.elevatedCardColors(containerColor = Color(0xFFEAF2FF))
-                    ) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth().padding(24.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text("🧾", style = MaterialTheme.typography.displayMedium)
-                            Text("Belum ada transaksi", fontWeight = FontWeight.Bold, color = Color(0xFF17345F))
-                            Text("Setiap transaksi yang berhasil akan tersimpan dan muncul di sini.",
-                                color = Color(0xFF64748B), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                        }
-                    }
-                }''',
-    "tampilan kosong riwayat lebih menarik"
-)
-replace_once(
-'''                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text("Belum ada laporan transaksi.")
-                    }''',
-'''                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                        ElevatedCard(
-                            modifier = Modifier.fillMaxWidth().padding(top = 18.dp),
-                            shape = RoundedCornerShape(20.dp),
-                            colors = CardDefaults.elevatedCardColors(containerColor = Color(0xFFEAF2FF))
-                        ) {
-                            Column(Modifier.fillMaxWidth().padding(24.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text("📊", style = MaterialTheme.typography.displayMedium)
-                                Text("Belum ada laporan", fontWeight = FontWeight.Bold, color = Color(0xFF17345F))
-                                Text("Laporan harian akan terbentuk otomatis setelah ada transaksi.",
-                                    color = Color(0xFF64748B),
-                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                            }
-                        }
-                    }''',
-    "tampilan kosong laporan lebih menarik"
-)
-replace_once(
-'''                .padding(innerPadding)
-                .padding(horizontal = 16.dp)
-        ) {''',
-'''                .padding(innerPadding)
-                .padding(horizontal = 12.dp)
-        ) {''',
-    "kurangi ruang samping dan rapikan riwayat"
-)
-replace_once(
-'''                    .padding(horizontal = 16.dp, vertical = 8.dp)
-            )''',
-'''                    .padding(horizontal = 12.dp, vertical = 4.dp)
-            )''',
-    "rapatkan kolom pencarian aksesori"
-)
+# Reverted experimental layout patch: tampilan kosong riwayat lebih menarik
+# Reverted experimental layout patch: tampilan kosong laporan lebih menarik
+# Reverted experimental layout patch: kurangi ruang samping dan rapikan riwayat
+# Reverted experimental layout patch: rapatkan kolom pencarian aksesori
 
 source.write_text(code, encoding="utf-8")
 print("PATCH_USWAH_SUCCESS")
@@ -2839,173 +2748,3 @@ replace_once(
 source.write_text(code, encoding="utf-8")
 print("PATCH_USWAH_VOUCHER_CHECKOUT_REPORT_SUCCESS")
 
-
-# Perbaikan posisi konten: semua halaman mulai dari atas, bukan tengah,
-# dan area kosong diberi empty-state yang ringkas serta kontras.
-replace_once(
-'''        Column(Modifier.fillMaxSize().padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(13.dp)) {
-            Text("PILIH OPERATOR", fontWeight = FontWeight.ExtraBold, color = Color(0xFF17345F))''',
-'''        Column(
-            Modifier.fillMaxSize().padding(padding)
-                .padding(start = 12.dp, end = 12.dp, top = 2.dp, bottom = 12.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(9.dp)
-        ) {
-            Text("PILIH OPERATOR", fontWeight = FontWeight.ExtraBold,
-                color = Color(0xFF17345F), style = MaterialTheme.typography.titleMedium)
-            Text("Pilih operator untuk melihat voucher atau kartu perdana yang tersedia.",
-                style = MaterialTheme.typography.bodySmall, color = Color(0xFF64748B))''',
-    "voucher dan perdana mulai rapat dari atas"
-)
-
-replace_once(
-'''                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text("Belum ada laporan transaksi.")
-                    }''',
-'''                    Column(
-                        Modifier.fillMaxWidth().padding(top = 4.dp),
-                        horizontalAlignment = Alignment.Start,
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        ElevatedCard(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(18.dp),
-                            colors = CardDefaults.elevatedCardColors(
-                                containerColor = Color(0xFFEAF2FF)
-                            )
-                        ) {
-                            Row(
-                                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                Text("📊", style = MaterialTheme.typography.headlineMedium)
-                                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Text("Belum ada laporan", fontWeight = FontWeight.Bold,
-                                        color = Color(0xFF17345F))
-                                    Text("Laporan harian akan muncul otomatis setelah transaksi dicatat.",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = Color(0xFF52647D))
-                                }
-                            }
-                        }
-                    }''',
-    "laporan kosong pindah ke atas dan rapikan"
-)
-
-replace_once(
-'''        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(horizontal = 12.dp)
-        ) {''',
-'''        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(start = 12.dp, end = 12.dp, top = 0.dp, bottom = 4.dp)
-        ) {''',
-    "riwayat rapat tepat di bawah header"
-)
-
-replace_once(
-'''        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
-            OutlinedTextField(''',
-'''        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(top = 0.dp)
-        ) {
-            OutlinedTextField(''',
-    "aksesori mulai tepat di bawah header"
-)
-
-replace_once(
-'''        Column(Modifier.fillMaxSize().padding(innerPadding).padding(16.dp)) {''',
-'''        Column(
-            Modifier.fillMaxSize().padding(innerPadding)
-                .padding(start = 12.dp, end = 12.dp, top = 2.dp, bottom = 4.dp)
-        ) {''',
-    "laporan rapat ke atas"
-)
-
-# Perjelas subtitle header stok aksesori agar tetap terbaca di latar navy.
-replace_once(
-'''                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color(0xFF102B59),''',
-'''                            color = Color(0xFFE4EEFF)
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color(0xFF102B59),''',
-    "kontras subtitle header aksesori"
-)
-
-source.write_text(code, encoding="utf-8")
-print("PATCH_USWAH_CONTENT_TOP_ALL_SCREENS_SUCCESS")
-
-
-# Atasi ruang kosong akibat inset sistem dihitung dua kali oleh Scaffold bertingkat.
-replace_once(
-    '''    Scaffold(
-        bottomBar = {''',
-    '''    Scaffold(
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        bottomBar = {''',
-    "hindari inset ganda pada Scaffold utama"
-)
-replace_once(
-    '''        Box(modifier = Modifier.padding(innerPadding)) {''',
-    '''        Box(modifier = Modifier.padding(innerPadding).fillMaxSize()) {''',
-    "penuhi area konten halaman utama"
-)
-source.write_text(code, encoding="utf-8")
-print("PATCH_USWAH_ROOT_INSETS_SUCCESS")
-
-
-# Scaffold halaman sudah menyediakan inset app bar dan status bar.
-# Sisakan jarak visual kecil yang konsisten; jangan menambahkan 12-24 dp lagi.
-replace_once(
-    '''.padding(start = 12.dp, end = 12.dp, top = 2.dp, bottom = 12.dp)
-                .verticalScroll(rememberScrollState()),''',
-    '''.padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 12.dp)
-                .verticalScroll(rememberScrollState()),''',
-    "koreksi jarak atas katalog voucher dan perdana"
-)
-replace_once(
-    '''.padding(start = 12.dp, end = 12.dp, top = 2.dp, bottom = 4.dp)
-        ) {''',
-    '''.padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 4.dp)
-        ) {''',
-    "koreksi jarak atas laporan"
-)
-replace_once(
-    '''.padding(start = 12.dp, end = 12.dp, top = 0.dp, bottom = 4.dp)
-        ) {''',
-    '''.padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 4.dp)
-        ) {''',
-    "koreksi jarak atas riwayat"
-)
-replace_once(
-    '''.padding(top = 0.dp)
-        ) {
-            OutlinedTextField(''',
-    '''.padding(top = 8.dp)
-        ) {
-            OutlinedTextField(''',
-    "koreksi jarak atas aksesori"
-)
-source.write_text(code, encoding="utf-8")
-print("PATCH_USWAH_TOP_SPACING_CORRECTED_SUCCESS")
