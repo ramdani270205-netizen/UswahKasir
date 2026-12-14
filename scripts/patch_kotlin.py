@@ -1481,5 +1481,77 @@ replace_once(
     "pulihkan perhitungan total bayar sebelum dashboard"
 )
 
+
+# UX correction: the first tab is the home dashboard, not a generic cashier form.
+replace_once(
+    'KASIR("Kasir", Icons.Outlined.PointOfSale),',
+    'KASIR("Beranda", Icons.Outlined.Home),',
+    "ubah tab Kasir menjadi Beranda"
+)
+
+# Once a dashboard service is opened, show only that service's own form.
+def replace_between_once(start, end, replacement, label):
+    global code
+    a = code.find(start)
+    b = code.find(end, a + len(start)) if a >= 0 else -1
+    if a < 0 or b < 0 or code.find(start, a + 1) >= 0:
+        raise SystemExit(f"Patch {label} gagal: batas bagian tidak ditemukan secara unik.")
+    code = code[:a] + replacement + code[b:]
+
+replace_between_once(
+    '            Text(\n                "Pilih Layanan Kasir",',
+    '            if (layananDipilih != JenisLayanan.AKSESORI) {',
+    '''            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    when (layananDipilih) {
+                        JenisLayanan.TOP_UP_EWALLET -> "💳"
+                        JenisLayanan.TRANSFER_BANK -> "🏦"
+                        JenisLayanan.TARIK_TUNAI -> "💵"
+                        JenisLayanan.PULSA -> "📱"
+                        JenisLayanan.TOKEN -> "⚡"
+                        JenisLayanan.AKSESORI -> "🎧"
+                    },
+                    style = MaterialTheme.typography.headlineMedium
+                )
+                Column {
+                    Text(
+                        layananDipilih.label,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        "Lengkapi detail transaksi di bawah ini",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+''',
+    "hapus pilihan layanan berulang setelah masuk layanan"
+)
+
+replace_once(
+    '''            TopAppBar(
+                title = {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),''',
+    '''            TopAppBar(
+                navigationIcon = {
+                    TextButton(onClick = { tampilkanBeranda = true }) {
+                        Text("‹ Beranda", fontWeight = FontWeight.Bold)
+                    }
+                },
+                title = {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),''',
+    "tombol kembali ke Beranda dari formulir transaksi"
+)
+
 source.write_text(code, encoding="utf-8")
 print("PATCH_USWAH_DASHBOARD_MOCKUP_SUCCESS")
