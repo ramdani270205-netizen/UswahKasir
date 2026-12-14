@@ -1469,5 +1469,17 @@ fun KasirScreen(''',
     "dashboard beranda UswahKasir"
 )
 
+replace_once(
+    'import androidx.compose.foundation.BorderStroke',
+    'import androidx.compose.foundation.BorderStroke\nimport androidx.compose.foundation.background',
+    "import modifier background dashboard"
+)
+
+replace_once(
+    '    val uangTunaiKeluar = (nominal - biayaAdmin).coerceAtLeast(0L)\n    if (tampilkanBeranda) {',
+    '    val uangTunaiKeluar = (nominal - biayaAdmin).coerceAtLeast(0L)\n    val totalBayar = when (layananDipilih) {\n        JenisLayanan.AKSESORI -> (produkAksesori?.hargaJual ?: 0L) * qtyAksesori\n        JenisLayanan.PULSA, JenisLayanan.TOKEN -> hargaJual\n        JenisLayanan.TARIK_TUNAI -> uangTunaiKeluar\n        else -> nominal + biayaAdmin\n    }\n    if (tampilkanBeranda) {',
+    "pulihkan perhitungan total bayar sebelum dashboard"
+)
+
 source.write_text(code, encoding="utf-8")
 print("PATCH_USWAH_DASHBOARD_MOCKUP_SUCCESS")
