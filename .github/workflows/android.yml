@@ -44,6 +44,10 @@ jobs:
             exit 1
           fi
 
+          # The Gemini ZIP omits AndroidManifest.xml; restore it from the repository.
+          mkdir -p "$PROJECT_DIR/app/src/main"
+          cp app/src/main/AndroidManifest.xml "$PROJECT_DIR/app/src/main/AndroidManifest.xml"
+
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Build APK
