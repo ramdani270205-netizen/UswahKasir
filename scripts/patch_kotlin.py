@@ -1271,15 +1271,7 @@ replace_once(
 )
 
 replace_once(
-'''    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
-                        shape = RoundedCornerShape(18.dp),
-                        color = Color(0xFF102B59)
-                    )''',
+'''    Scaffold(''',
 '''    if (tampilkanBeranda) {
         DashboardUswah(
             riwayat = riwayat,
@@ -1300,12 +1292,9 @@ replace_once(
         return
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(''',
-    "tampilkan beranda sebelum form kasir"
+    Scaffold(''',
+    "tampilkan dashboard sebelum scaffold kasir"
 )
-
 replace_once(
 '''@OptIn(ExperimentalMaterial3Api::class)
 @Composable
