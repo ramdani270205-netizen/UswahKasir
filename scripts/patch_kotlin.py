@@ -2879,3 +2879,91 @@ replace_once(
 
 source.write_text(code, encoding="utf-8")
 print("PATCH_USWAH_MENU_KALIGRAFI_SUCCESS")
+
+// Posisikan kaligrafi pada header paling atas, sebelum judul setiap menu.
+replace_once(
+    'TopAppBar(title = { Text(jenis, fontWeight = FontWeight.Bold) },',
+    'TopAppBar(title = { Column(horizontalAlignment = Alignment.Start) { HeaderAyatMenu(); Text(jenis, fontWeight = FontWeight.Bold) } },',
+    "kaligrafi di atas judul katalog"
+)
+replace_once(
+    'TopAppBar(title = { Text("Edit Voucher & Perdana", fontWeight = FontWeight.Bold) },',
+    'TopAppBar(title = { Column { HeaderAyatMenu(); Text("Edit Voucher & Perdana", fontWeight = FontWeight.Bold) } },',
+    "kaligrafi di atas judul pengelolaan voucher"
+)
+replace_once(
+    'title = { Text("Riwayat Transaksi", fontWeight = FontWeight.SemiBold, color = Color.White) },',
+    'title = { Column { HeaderAyatMenu(); Text("Riwayat Transaksi", fontWeight = FontWeight.SemiBold, color = Color.White) } },',
+    "kaligrafi di atas judul riwayat"
+)
+replace_once(
+    '''                title = {
+                    Column {
+                        Text("Stok Aksesori", fontWeight = FontWeight.SemiBold, color = Color.White)''',
+    '''                title = {
+                    Column {
+                        HeaderAyatMenu()
+                        Text("Stok Aksesori", fontWeight = FontWeight.SemiBold, color = Color.White)''',
+    "kaligrafi di atas judul aksesori"
+)
+replace_once(
+    '''            title = { Text(if (tanggalDipilih == null) "Laporan Harian" else "Laporan " + tanggalDipilih,
+                fontWeight = FontWeight.Bold) },''',
+    '''            title = { Column {
+                HeaderAyatMenu()
+                Text(if (tanggalDipilih == null) "Laporan Harian" else "Laporan " + tanggalDipilih,
+                    fontWeight = FontWeight.Bold)
+            } },''',
+    "kaligrafi di atas judul laporan"
+)
+
+// Hapus kaligrafi yang sebelumnya berada di bawah TopAppBar.
+replace_once(
+    '''        ) {
+            HeaderAyatMenu()
+            ElevatedCard(
+                shape = RoundedCornerShape(14.dp),''',
+    '''        ) {
+            ElevatedCard(
+                shape = RoundedCornerShape(14.dp),''',
+    "hapus kaligrafi duplikat dari isi riwayat"
+)
+replace_once(
+    '''        ) {
+            HeaderAyatMenu()
+            OutlinedTextField(
+                value = kataPencarian,''',
+    '''        ) {
+            OutlinedTextField(
+                value = kataPencarian,''',
+    "hapus kaligrafi duplikat dari isi aksesori"
+)
+replace_once(
+    '''        Column(Modifier.fillMaxSize().padding(innerPadding).padding(16.dp)) {
+            HeaderAyatMenu()
+            if (tanggalDipilih == null) {''',
+    '''        Column(Modifier.fillMaxSize().padding(innerPadding).padding(16.dp)) {
+            if (tanggalDipilih == null) {''',
+    "hapus kaligrafi duplikat dari isi laporan"
+)
+replace_once(
+    '''        Column(Modifier.fillMaxSize().padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(13.dp)) {
+            HeaderAyatMenu()
+            Text("PILIH OPERATOR",''',
+    '''        Column(Modifier.fillMaxSize().padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(13.dp)) {
+            Text("PILIH OPERATOR",''',
+    "hapus kaligrafi duplikat dari isi katalog"
+)
+replace_once(
+    '''        Column(Modifier.fillMaxSize().padding(padding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+            HeaderAyatMenu()
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {''',
+    '''        Column(Modifier.fillMaxSize().padding(padding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {''',
+    "hapus kaligrafi duplikat dari isi pengelolaan voucher"
+)
+
+source.write_text(code, encoding="utf-8")
+print("PATCH_USWAH_KALIGRAFI_HEADER_ATAS_SUCCESS")
