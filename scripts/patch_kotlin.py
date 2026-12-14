@@ -336,3 +336,218 @@ replace_once(
 
 source.write_text(code, encoding="utf-8")
 print("PATCH_USWAH_SUCCESS")
+
+
+# Durable local storage for accessory inventory and transaction history.
+replace_once(
+    'import android.os.Bundle',
+    'import android.os.Bundle\nimport android.content.Context',
+    'import Context untuk penyimpanan lokal'
+)
+replace_once(
+    'import androidx.compose.runtime.*',
+    'import androidx.compose.runtime.*\nimport androidx.compose.ui.platform.LocalContext\nimport org.json.JSONArray\nimport org.json.JSONObject',
+    'import penyimpanan JSON'
+)
+helpers = r'''
+private const val PREFS_USWAH = "uswah_kasir_data"
+private const val KEY_AKSESORI = "aksesori_json"
+private const val KEY_RIWAYAT = "riwayat_json"
+
+private fun simpanAksesori(context: Context, items: List<ProdukAksesoriUi>) {
+    val array = JSONArray()
+    items.forEach { item ->
+        array.put(JSONObject().apply {
+            put("id", item.id); put("nama", item.nama); put("kategori", item.kategori)
+            put("hargaJual", item.hargaJual); put("hargaModal", item.hargaModal)
+            put("stok", item.stok); put("stokMinimum", item.stokMinimum)
+        })
+    }
+    context.getSharedPreferences(PREFS_USWAH, Context.MODE_PRIVATE).edit()
+        .putString(KEY_AKSESORI, array.toString()).apply()
+}
+
+private fun muatAksesori(context: Context): List<ProdukAksesoriUi>? = runCatching {
+    val raw = context.getSharedPreferences(PREFS_USWAH, Context.MODE_PRIVATE)
+        .getString(KEY_AKSESORI, null) ?: return null
+    val array = JSONArray(raw)
+    List(array.length()) { i -> array.getJSONObject(i).let { o ->
+        ProdukAksesoriUi(o.getInt("id"), o.getString("nama"), o.getString("kategori"),
+            o.getLong("hargaJual"), o.getLong("hargaModal"), o.getInt("stok"), o.optInt("stokMinimum", 3))
+    } }
+}.getOrNull()
+
+private fun simpanRiwayat(context: Context, items: List<TransaksiKasir>) {
+    val array = JSONArray()
+    items.forEach { item ->
+        array.put(JSONObject().apply {
+            put("id", item.id); put("waktu", item.waktu); put("layanan", item.layanan)
+            put("detail", item.detail); put("nominalPokok", item.nominalPokok)
+            put("biaya", item.biayaAdminAtauLaba); put("total", item.totalBayar)
+        })
+    }
+    context.getSharedPreferences(PREFS_USWAH, Context.MODE_PRIVATE).edit()
+        .putString(KEY_RIWAYAT, array.toString()).apply()
+}
+
+private fun muatRiwayat(context: Context): List<TransaksiKasir> = runCatching {
+    val raw = context.getSharedPreferences(PREFS_USWAH, Context.MODE_PRIVATE)
+        .getString(KEY_RIWAYAT, null) ?: return emptyList()
+    val array = JSONArray(raw)
+    List(array.length()) { i -> array.getJSONObject(i).let { o ->
+        TransaksiKasir(o.getInt("id"), o.getString("waktu"), o.getString("layanan"),
+            o.getString("detail"), o.getLong("nominalPokok"), o.getLong("biaya"), o.getLong("total"))
+    } }
+}.getOrDefault(emptyList())
+
+'''
+replace_once(
+    '@Composable\nfun UswahKasirApp() {',
+    helpers + '@Composable\nfun UswahKasirApp() {',
+    'helper penyimpanan inventaris dan riwayat'
+)
+
+old_state = '''    var daftarAksesori by remember {
+        mutableStateOf(
+            listOf(
+                ProdukAksesoriUi(1, "Kabel Data Type-C Fast Charge", "Kabel & Charger", 25_000, 14_000, 8, 3),
+                ProdukAksesoriUi(2, "Adaptor Charger 20W", "Kabel & Charger", 55_000, 35_000, 2, 3),
+                ProdukAksesoriUi(3, "Handsfree Earphone Jack 3.5mm", "Audio", 20_000, 11_000, 6, 3),
+                ProdukAksesoriUi(4, "Tempered Glass Bening", "Pelindung Layar", 15_000, 7_500, 1, 3)
+            )
+        )
+    }
+
+    var riwayatTransaksi by remember { mutableStateOf(listOf<TransaksiKasir>()) }'''
+new_state = '''    val context = LocalContext.current
+    val stokAwal = listOf(
+        ProdukAksesoriUi(1, "Kabel Data Type-C Fast Charge", "Kabel & Charger", 25_000, 14_000, 8, 3),
+        ProdukAksesoriUi(2, "Adaptor Charger 20W", "Kabel & Charger", 55_000, 35_000, 2, 3),
+        ProdukAksesoriUi(3, "Handsfree Earphone Jack 3.5mm", "Audio", 20_000, 11_000, 6, 3),
+        ProdukAksesoriUi(4, "Tempered Glass Bening", "Pelindung Layar", 15_000, 7_500, 1, 3)
+    )
+    var daftarAksesori by remember { mutableStateOf(muatAksesori(context) ?: stokAwal) }
+    var riwayatTransaksi by remember { mutableStateOf(muatRiwayat(context)) }
+    LaunchedEffect(daftarAksesori) { simpanAksesori(context, daftarAksesori) }
+    LaunchedEffect(riwayatTransaksi) { simpanRiwayat(context, riwayatTransaksi) }'''
+replace_once(old_state, new_state, 'muat dan simpan state lokal')
+
+replace_once(
+    '    var tampilDialogTambahBarang by remember { mutableStateOf(false) }',
+    '    var tampilDialogTambahBarang by remember { mutableStateOf(false) }\n    var barangDiedit by remember { mutableStateOf<ProdukAksesoriUi?>(null) }',
+    'state dialog edit barang'
+)
+replace_once(
+'''                        onUbahStok = { delta ->
+                            onUpdateDaftar(
+                                daftarBarang.map { item ->
+                                    if (item.id == barang.id) {
+                                        item.copy(stok = (item.stok + delta).coerceAtLeast(0))
+                                    } else item
+                                }
+                            )
+                        }
+''',
+'''                        onUbahStok = { delta ->
+                            onUpdateDaftar(daftarBarang.map { item ->
+                                if (item.id == barang.id) item.copy(stok = (item.stok + delta).coerceAtLeast(0)) else item
+                            })
+                        },
+                        onEdit = { barangDiedit = barang }
+''',
+    'aksi edit barang'
+)
+replace_once(
+'''        )
+    }
+}
+
+@Composable
+private fun KartuStokBarang(''',
+'''        )
+    }
+
+    barangDiedit?.let { barang ->
+        DialogTambahBarangAksesori(
+            kategoriPilihan = kategoriList.filterNot { it == "Semua" },
+            onDismiss = { barangDiedit = null },
+            onSimpan = { nama, kategori, jual, modal, stok, minStok ->
+                onUpdateDaftar(daftarBarang.map { item ->
+                    if (item.id == barang.id) item.copy(nama = nama, kategori = kategori,
+                        hargaJual = jual, hargaModal = modal, stok = stok, stokMinimum = minStok) else item
+                })
+                barangDiedit = null
+            },
+            barangAwal = barang
+        )
+    }
+}
+
+@Composable
+private fun KartuStokBarang(''',
+    'dialog edit barang'
+)
+replace_once(
+'''private fun KartuStokBarang(
+    barang: ProdukAksesoriUi,
+    onUbahStok: (Int) -> Unit
+)''',
+'''private fun KartuStokBarang(
+    barang: ProdukAksesoriUi,
+    onUbahStok: (Int) -> Unit,
+    onEdit: () -> Unit
+)''',
+    'parameter edit kartu stok'
+)
+replace_once(
+'''                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    FilledTonalIconButton(''',
+'''                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    FilledTonalIconButton(onClick = onEdit, modifier = Modifier.size(34.dp)) {
+                        Icon(Icons.Outlined.Edit, contentDescription = "Edit barang", modifier = Modifier.size(18.dp))
+                    }
+                    FilledTonalIconButton(''',
+    'tombol edit pada kartu'
+)
+replace_once(
+'''private fun DialogTambahBarangAksesori(
+    kategoriPilihan: List<String>,
+    onDismiss: () -> Unit,
+    onSimpan: (String, String, Long, Long, Int, Int) -> Unit
+) {
+    var nama by remember { mutableStateOf("") }
+    var kategori by remember { mutableStateOf(kategoriPilihan.firstOrNull() ?: "Lainnya") }
+    var hargaJualText by remember { mutableStateOf("") }
+    var hargaModalText by remember { mutableStateOf("") }
+    var stokAwalText by remember { mutableStateOf("1") }
+    var stokMinText by remember { mutableStateOf("3") }''',
+'''private fun DialogTambahBarangAksesori(
+    kategoriPilihan: List<String>,
+    onDismiss: () -> Unit,
+    onSimpan: (String, String, Long, Long, Int, Int) -> Unit,
+    barangAwal: ProdukAksesoriUi? = null
+) {
+    var nama by remember(barangAwal?.id) { mutableStateOf(barangAwal?.nama ?: "") }
+    var kategori by remember(barangAwal?.id) { mutableStateOf(barangAwal?.kategori ?: (kategoriPilihan.firstOrNull() ?: "Lainnya")) }
+    var hargaJualText by remember(barangAwal?.id) { mutableStateOf(barangAwal?.hargaJual?.toString() ?: "") }
+    var hargaModalText by remember(barangAwal?.id) { mutableStateOf(barangAwal?.hargaModal?.toString() ?: "") }
+    var stokAwalText by remember(barangAwal?.id) { mutableStateOf(barangAwal?.stok?.toString() ?: "1") }
+    var stokMinText by remember(barangAwal?.id) { mutableStateOf(barangAwal?.stokMinimum?.toString() ?: "3") }''',
+    'dialog tambah dan edit reusable'
+)
+replace_once(
+    'title = { Text("Tambah Aksesori") },',
+    'title = { Text(if (barangAwal == null) "Tambah Aksesori" else "Edit Aksesori") },',
+    'judul dialog sesuai mode'
+)
+replace_once(
+    ') { Text("Simpan") }\n        },',
+    ') { Text(if (barangAwal == null) "Simpan" else "Simpan Perubahan") }\n        },',
+    'label tombol simpan dialog'
+)
