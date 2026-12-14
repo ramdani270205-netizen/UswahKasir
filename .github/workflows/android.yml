@@ -48,7 +48,14 @@ jobs:
             exit 1
           fi
 
-          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "===== APP GRADLE ====="
+          cat "$PROJECT_DIR/app/build.gradle.kts"
+          echo "===== MAIN ACTIVITY ====="
+          cat "$PROJECT_DIR/app/src/main/java/com/uswahkasir/MainActivity.kt"
+          echo "===== STRINGS ====="
+          cat "$PROJECT_DIR/app/src/main/res/values/strings.xml"
+
+                    echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Build APK
         run: |
