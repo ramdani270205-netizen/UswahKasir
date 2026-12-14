@@ -1713,6 +1713,262 @@ if code.count(old_success_message) != 2:
     raise SystemExit("Patch kembali ke Beranda gagal: jumlah blok transaksi berhasil bukan 2.")
 code = code.replace(old_success_message, new_success_message)
 
+
+# Save historical transaction price snapshots; old records remain readable.
+replace_once(
+'''    val totalBayar: Long
+)''',
+'''    val totalBayar: Long,
+    val hargaModal: Long = nominalPokok,
+    val hargaJual: Long = totalBayar
+)''',
+"snapshot harga modal jual"
+)
+replace_once(
+'''            put("biaya", item.biayaAdminAtauLaba); put("total", item.totalBayar)''',
+'''            put("biaya", item.biayaAdminAtauLaba); put("total", item.totalBayar)
+            put("hargaModal", item.hargaModal); put("hargaJual", item.hargaJual)''',
+"simpan snapshot harga"
+)
+replace_once(
+'''            o.getString("detail"), o.getLong("nominalPokok"), o.getLong("biaya"), o.getLong("total"))''',
+'''            o.getString("detail"), o.getLong("nominalPokok"), o.getLong("biaya"), o.getLong("total"),
+            o.optLong("hargaModal", o.getLong("nominalPokok")),
+            o.optLong("hargaJual", o.getLong("total")))''',
+"muat snapshot harga"
+)
+replace_once(
+'''                                    biayaAdminAtauLaba = laba,
+                                    totalBayar = totalBayar''',
+'''                                    biayaAdminAtauLaba = laba,
+                                    totalBayar = totalBayar,
+                                    hargaModal = item.hargaModal * qtyAksesori,
+                                    hargaJual = item.hargaJual * qtyAksesori''',
+"snapshot harga aksesori"
+)
+replace_once(
+'''                                    biayaAdminAtauLaba = labaPulsaToken,
+                                    totalBayar = hargaJual''',
+'''                                    biayaAdminAtauLaba = labaPulsaToken,
+                                    totalBayar = hargaJual,
+                                    hargaModal = hargaModal,
+                                    hargaJual = hargaJual''',
+"snapshot pulsa token"
+)
+replace_once(
+'''                                    biayaAdminAtauLaba = biayaAdmin,
+                                    totalBayar = totalBayar''',
+'''                                    biayaAdminAtauLaba = biayaAdmin,
+                                    totalBayar = totalBayar,
+                                    hargaModal = nominal,
+                                    hargaJual = totalBayar''',
+"snapshot layanan lainnya"
+)
+
+# Shared transaction detail dialog.
+replace_once(
+'''@Composable
+fun RiwayatScreen(riwayat: List<TransaksiKasir>) {''',
+'''@Composable
+fun DetailTransaksiDialog(transaksi: TransaksiKasir, onTutup: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onTutup,
+        title = { Text("Detail Transaksi", fontWeight = FontWeight.Bold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(transaksi.layanan, fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary)
+                Text(transaksi.detail)
+                HorizontalDivider()
+                val rincian = listOf(
+                    "Tanggal & Jam" to transaksi.waktu,
+                    "Harga Modal" to formatRupiah(transaksi.hargaModal),
+                    "Harga Jual / Omzet" to formatRupiah(transaksi.hargaJual),
+                    "Profit / Admin" to formatRupiah(transaksi.biayaAdminAtauLaba),
+                    "Total Dibayar" to formatRupiah(transaksi.totalBayar)
+                )
+                rincian.forEach { pasangan ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(pasangan.first, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(pasangan.second, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onTutup) { Text("Tutup") } }
+    )
+}
+
+@Composable
+fun RiwayatScreen(riwayat: List<TransaksiKasir>) {''',
+"dialog detail transaksi"
+)
+
+# Make each history row clickable and show the shared detail dialog.
+replace_once(
+'''fun RiwayatScreen(riwayat: List<TransaksiKasir>) {
+    val totalOmzet''',
+'''fun RiwayatScreen(riwayat: List<TransaksiKasir>) {
+    var transaksiDipilih by remember { mutableStateOf<TransaksiKasir?>(null) }
+    val totalOmzet''',
+"state detail riwayat"
+)
+replace_once(
+'''                        ElevatedCard(shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                            Row(''',
+'''                        ElevatedCard(onClick = { transaksiDipilih = trx }, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                            Row(''',
+"klik transaksi riwayat"
+)
+replace_once(
+'''                                    Text(formatRupiah(trx.totalBayar), fontWeight = FontWeight.Bold)''',
+'''                                    Text(formatRupiah(trx.hargaJual), fontWeight = FontWeight.Bold)
+                                    Text("Lihat detail ›", style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary)''',
+"petunjuk detail riwayat"
+)
+replace_once(
+'''        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun StokAksesoriScreen(''',
+'''        }
+    }
+    transaksiDipilih?.let { DetailTransaksiDialog(it) { transaksiDipilih = null } }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun StokAksesoriScreen(''',
+"tampilkan dialog detail riwayat"
+)
+
+# Daily report: date list -> selected date -> transaction -> detail.
+def replace_function_once(start, end, replacement, label):
+    global code
+    a = code.find(start)
+    b = code.find(end, a + len(start)) if a >= 0 else -1
+    if a < 0 or b < 0 or code.find(start, a + 1) >= 0:
+        raise SystemExit(f"Patch {label} gagal: batas fungsi tidak unik.")
+    code = code[:a] + replacement + code[b:]
+
+replace_function_once(
+'''@Composable
+fun LaporanHarianScreen(''',
+'''@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TarifAdminScreen(''',
+'''@Composable
+fun LaporanHarianScreen(
+    riwayat: List<TransaksiKasir>,
+    daftarPerKategori: MutableMap<KategoriTarif, List<RentangAdminUi>>
+) {
+    var bukaPengaturanTarif by remember { mutableStateOf(false) }
+    var tanggalDipilih by remember { mutableStateOf<String?>(null) }
+    var transaksiDipilih by remember { mutableStateOf<TransaksiKasir?>(null) }
+    if (bukaPengaturanTarif) {
+        TarifAdminScreen(daftarPerKategori = daftarPerKategori)
+        return
+    }
+    val rekap = riwayat.groupBy { it.waktu.substringBefore(" ") }
+        .toList().sortedByDescending { pasangan ->
+            runCatching { SimpleDateFormat("dd/MM/yyyy", Locale("in", "ID")).parse(pasangan.first)?.time ?: 0L }
+                .getOrDefault(0L)
+        }
+    val itemsTanggal = rekap.firstOrNull { it.first == tanggalDipilih }?.second.orEmpty()
+    Scaffold(topBar = {
+        TopAppBar(
+            title = { Text(if (tanggalDipilih == null) "Laporan Harian" else "Laporan " + tanggalDipilih,
+                fontWeight = FontWeight.Bold) },
+            navigationIcon = {
+                if (tanggalDipilih != null) TextButton(onClick = {
+                    tanggalDipilih = null; transaksiDipilih = null
+                }) { Text("‹ Semua") }
+            },
+            actions = { TextButton(onClick = { bukaPengaturanTarif = true }) {
+                Icon(Icons.Outlined.Tune, contentDescription = null); Text(" Tarif")
+            } }
+        )
+    }) { innerPadding ->
+        Column(Modifier.fillMaxSize().padding(innerPadding).padding(16.dp)) {
+            if (tanggalDipilih == null) {
+                if (rekap.isEmpty()) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text("Belum ada laporan transaksi.")
+                    }
+                } else {
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        items(rekap, key = { it.first }) { pasangan ->
+                            val omzet = pasangan.second.sumOf { it.totalBayar }
+                            val profit = pasangan.second.sumOf { it.biayaAdminAtauLaba }
+                            ElevatedCard(onClick = { tanggalDipilih = pasangan.first },
+                                modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(15.dp)) {
+                                Column(Modifier.fillMaxWidth().padding(14.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                        Text(pasangan.first, fontWeight = FontWeight.ExtraBold,
+                                            color = MaterialTheme.colorScheme.primary)
+                                        Text(pasangan.second.size.toString() + " transaksi")
+                                    }
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                        Text("Omzet: " + formatRupiah(omzet), fontWeight = FontWeight.Bold)
+                                        Text("Profit: " + formatRupiah(profit), fontWeight = FontWeight.Bold,
+                                            color = Color(0xFF07836D))
+                                    }
+                                    Text("Ketuk untuk melihat rincian tanggal ini ›",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary)
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                val omzet = itemsTanggal.sumOf { it.totalBayar }
+                val profit = itemsTanggal.sumOf { it.biayaAdminAtauLaba }
+                Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Text("Omzet  " + formatRupiah(omzet), fontWeight = FontWeight.Bold)
+                    Text("Profit / Admin  " + formatRupiah(profit), fontWeight = FontWeight.Bold,
+                        color = Color(0xFF07836D))
+                    Text(itemsTanggal.size.toString() + " transaksi • Ketuk untuk detail")
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(itemsTanggal, key = { it.id }) { trx ->
+                            ElevatedCard(onClick = { transaksiDipilih = trx },
+                                modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(13.dp)) {
+                                Row(Modifier.fillMaxWidth().padding(12.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(trx.layanan, fontWeight = FontWeight.Bold)
+                                        Text(trx.detail, style = MaterialTheme.typography.bodySmall)
+                                        Text(trx.waktu.substringAfter(" "),
+                                            style = MaterialTheme.typography.labelSmall)
+                                    }
+                                    Column(horizontalAlignment = Alignment.End) {
+                                        Text(formatRupiah(trx.hargaJual), fontWeight = FontWeight.Bold)
+                                        Text("Detail ›", color = MaterialTheme.colorScheme.primary,
+                                            style = MaterialTheme.typography.labelSmall)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    transaksiDipilih?.let { DetailTransaksiDialog(it) { transaksiDipilih = null } }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TarifAdminScreen(''',
+"laporan harian rekap berdasarkan tanggal"
+)
+
 # Persist all patches, including the Android system BackHandler patch above.
 source.write_text(code, encoding="utf-8")
 print("PATCH_USWAH_BACKHANDLER_PERSISTED")
