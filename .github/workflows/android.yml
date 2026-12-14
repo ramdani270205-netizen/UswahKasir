@@ -42,6 +42,11 @@ jobs:
           # Restore the manifest omitted from the Gemini ZIP before validating the project.
           mkdir -p "$PROJECT_DIR/app/src/main"
           cp app/src/main/AndroidManifest.xml "$PROJECT_DIR/app/src/main/AndroidManifest.xml"
+          mkdir -p "$PROJECT_DIR/app/src/main/res/drawable" "$PROJECT_DIR/app/src/main/res/mipmap-anydpi" "$PROJECT_DIR/app/src/main/res/mipmap-anydpi-v26" "$PROJECT_DIR/app/src/main/res/values"
+          cp app/src/main/res/drawable/ic_uswah_launcher_foreground.xml "$PROJECT_DIR/app/src/main/res/drawable/"
+          cp app/src/main/res/mipmap-anydpi/ic_launcher.xml "$PROJECT_DIR/app/src/main/res/mipmap-anydpi/"
+          cp app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml "$PROJECT_DIR/app/src/main/res/mipmap-anydpi-v26/"
+          cp app/src/main/res/values/uswah_icon_colors.xml "$PROJECT_DIR/app/src/main/res/values/"
 
           if [ ! -f "$PROJECT_DIR/app/src/main/AndroidManifest.xml" ]; then
             echo "AndroidManifest.xml tidak ditemukan"
