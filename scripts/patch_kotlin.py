@@ -1962,10 +1962,7 @@ fun LaporanHarianScreen(
     }
     transaksiDipilih?.let { DetailTransaksiDialog(it) { transaksiDipilih = null } }
 }
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun TarifAdminScreen(''',
+''',
 "laporan harian rekap berdasarkan tanggal"
 )
 
