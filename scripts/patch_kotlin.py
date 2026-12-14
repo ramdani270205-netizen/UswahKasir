@@ -2018,3 +2018,34 @@ replace_once(
 # Persist all patches, including the Android system BackHandler patch above.
 source.write_text(code, encoding="utf-8")
 print("PATCH_USWAH_BACKHANDLER_PERSISTED")
+
+
+# Tarik Tunai detail uses saldo masuk and cash keluar, never modal/jual labels.
+replace_once(
+'''                val rincian = listOf(
+                    "Tanggal & Jam" to transaksi.waktu,
+                    "Harga Modal" to formatRupiah(transaksi.hargaModal),
+                    "Harga Jual / Omzet" to formatRupiah(transaksi.hargaJual),
+                    "Profit / Admin" to formatRupiah(transaksi.biayaAdminAtauLaba),
+                    "Total Dibayar" to formatRupiah(transaksi.totalBayar)
+                )''',
+'''                val rincian = if (transaksi.layanan.contains("Tarik Tunai", ignoreCase = true)) {
+                    listOf(
+                        "Tanggal & Jam" to transaksi.waktu,
+                        "Saldo Masuk" to formatRupiah(transaksi.nominalPokok),
+                        "Cash Keluar" to formatRupiah(transaksi.totalBayar),
+                        "Profit / Admin" to formatRupiah(transaksi.biayaAdminAtauLaba)
+                    )
+                } else {
+                    listOf(
+                        "Tanggal & Jam" to transaksi.waktu,
+                        "Harga Modal" to formatRupiah(transaksi.hargaModal),
+                        "Harga Jual / Omzet" to formatRupiah(transaksi.hargaJual),
+                        "Profit / Admin" to formatRupiah(transaksi.biayaAdminAtauLaba),
+                        "Total Dibayar" to formatRupiah(transaksi.totalBayar)
+                    )
+                }''',
+"detail tarik tunai saldo masuk dan cash keluar"
+)
+source.write_text(code, encoding="utf-8")
+print("PATCH_USWAH_TARIK_TUNAI_DETAIL_SUCCESS")
