@@ -551,3 +551,6 @@ replace_once(
     ') { Text(if (barangAwal == null) "Simpan" else "Simpan Perubahan") }\n        },',
     'label tombol simpan dialog'
 )
+
+source.write_text(code, encoding="utf-8")
+print("PATCH_USWAH_PERSISTENCE_AND_EDIT_SUCCESS")
