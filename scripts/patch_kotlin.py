@@ -1700,3 +1700,7 @@ replace_once(
     '    var tampilkanBeranda by remember { mutableStateOf(true) }\\n    BackHandler(enabled = !tampilkanBeranda) { tampilkanBeranda = true }',
     "tombol Back HP kembali ke Beranda"
 )
+
+# Persist all patches, including the Android system BackHandler patch above.
+source.write_text(code, encoding="utf-8")
+print("PATCH_USWAH_BACKHANDLER_PERSISTED")
