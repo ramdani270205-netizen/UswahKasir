@@ -3,92 +3,64 @@ name: Build UswahKasir APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
-    
-steps:
-  - name: Checkout repository
-    uses: actions/checkout@v4
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-  - name: Setup Java
-    uses: actions/setup-java@v4
-    with:
-      distribution: temurin
-      java-version: '17'
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
-  - name: Setup Gradle
-    uses: gradle/actions/setup-gradle@v4
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
 
-  - name: Extract project
-    run: |
-      unzip -o "UswahKasir_Lengkap.zip" -d extracted
+      - name: Extract project
+        shell: bash
+        run: |
+          set -euo pipefail
+          unzip -o "UswahKasir_Lengkap.zip" -d extracted
 
-      PROJECT_DIR=$(dirname "$(find extracted -name settings.gradle.kts -print -quit)")
+          SETTINGS_FILE=$(find extracted -name settings.gradle.kts -print -quit)
 
-      if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/app/src/main/AndroidManifest.xml" ]; then
-        echo "Struktur proyek Android tidak ditemukan!"
-        find extracted -maxdepth 6 -type f
-        exit 1
-      fi
+          if [ -z "$SETTINGS_FILE" ]; then
+            echo "settings.gradle.kts tidak ditemukan"
+            exit 1
+          fi
 
-      echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-      echo "Project ditemukan: $PROJECT_DIR"
+          PROJECT_DIR=$(dirname "$SETTINGS_FILE")
 
-  - name: Fix Java Kotlin version
-    run: |
-      FILE="$PROJECT_DIR/app/build.gradle.kts"
+          if [ ! -f "$PROJECT_DIR/app/src/main/AndroidManifest.xml" ]; then
+            echo "AndroidManifest.xml tidak ditemukan"
+            exit 1
+          fi
 
-      if [ ! -f "$FILE" ]; then
-        echo "File app/build.gradle.kts tidak ditemukan"
-        exit 1
-      fi
-
-      cat >> "$FILE" <<'EOF'
-
-      android {
-          compileOptions {
-              sourceCompatibility = JavaVersion.VERSION_17
-              targetCompatibility = JavaVersion.VERSION_17
-          }
-      }
-      EOF
-
-  - name: Build APK
-    run: |
-      cd "$PROJECT_DIR"
-      chmod +x gradlew
-      ./gradlew assembleDebug
-
-  - name: Upload APK
-    uses: actions/upload-artifact@v4
-    with:
-      name: UswahKasir-APK
-      path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
-
-              }
-          }
-
-          tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-              kotlinOptions.jvmTarget = "17"
-          }
-          EOF
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Build APK
         run: |
-          PROJECT_FILE=$(find extracted -name settings.gradle.kts | head -n 1)
-          if [ -z "$PROJECT_FILE" ]; then
-            echo "File proyek Gradle tidak ditemukan"
-            exit 1
+          cd "$PROJECT_DIR"
+
+          if [ -f gradlew ]; then
+            chmod +x gradlew
+            ./gradlew --no-daemon assembleDebug
+          else
+            gradle --no-daemon assembleDebug
           fi
-          PROJECT_DIR=$(dirname "$PROJECT_FILE")
-          gradle -p "$PROJECT_DIR" :app:assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: UswahKasir-debug-apk
-          path: extracted/**/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
           
