@@ -1967,6 +1967,13 @@ fun LaporanHarianScreen(
 "laporan harian rekap berdasarkan tanggal"
 )
 
+# The shared history screen uses Material3 TopAppBar, which is experimental.
+replace_once(
+    '@Composable\nfun RiwayatScreen(riwayat: List<TransaksiKasir>) {',
+    '@OptIn(ExperimentalMaterial3Api::class)\n@Composable\nfun RiwayatScreen(riwayat: List<TransaksiKasir>) {',
+    "izin API eksperimental TopAppBar RiwayatScreen"
+)
+
 # Persist all patches, including the Android system BackHandler patch above.
 source.write_text(code, encoding="utf-8")
 print("PATCH_USWAH_BACKHANDLER_PERSISTED")
