@@ -2978,28 +2978,28 @@ print("PATCH_USWAH_ROOT_INSETS_SUCCESS")
 # Scaffold halaman sudah menyediakan inset app bar dan status bar.
 # Sisakan jarak visual kecil yang konsisten; jangan menambahkan 12-24 dp lagi.
 replace_once(
-    '''.padding(start = 12.dp, end = 12.dp, top = 24.dp, bottom = 12.dp)
+    '''.padding(start = 12.dp, end = 12.dp, top = 2.dp, bottom = 12.dp)
                 .verticalScroll(rememberScrollState()),''',
     '''.padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 12.dp)
                 .verticalScroll(rememberScrollState()),''',
     "koreksi jarak atas katalog voucher dan perdana"
 )
 replace_once(
-    '''.padding(start = 12.dp, end = 12.dp, top = 24.dp, bottom = 4.dp)
+    '''.padding(start = 12.dp, end = 12.dp, top = 2.dp, bottom = 4.dp)
         ) {''',
     '''.padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 4.dp)
         ) {''',
     "koreksi jarak atas laporan"
 )
 replace_once(
-    '''.padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 4.dp)
+    '''.padding(start = 12.dp, end = 12.dp, top = 0.dp, bottom = 4.dp)
         ) {''',
     '''.padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 4.dp)
         ) {''',
     "koreksi jarak atas riwayat"
 )
 replace_once(
-    '''.padding(top = 24.dp)
+    '''.padding(top = 0.dp)
         ) {
             OutlinedTextField(''',
     '''.padding(top = 8.dp)
