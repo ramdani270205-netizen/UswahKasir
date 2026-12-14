@@ -2838,3 +2838,120 @@ replace_once(
 
 source.write_text(code, encoding="utf-8")
 print("PATCH_USWAH_VOUCHER_CHECKOUT_REPORT_SUCCESS")
+
+
+# Perbaikan posisi konten: semua halaman mulai dari atas, bukan tengah,
+# dan area kosong diberi empty-state yang ringkas serta kontras.
+replace_once(
+'''        Column(Modifier.fillMaxSize().padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(13.dp)) {
+            Text("PILIH OPERATOR", fontWeight = FontWeight.ExtraBold, color = Color(0xFF17345F))''',
+'''        Column(
+            Modifier.fillMaxSize().padding(padding)
+                .padding(start = 12.dp, end = 12.dp, top = 2.dp, bottom = 12.dp)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(9.dp)
+        ) {
+            Text("PILIH OPERATOR", fontWeight = FontWeight.ExtraBold,
+                color = Color(0xFF17345F), style = MaterialTheme.typography.titleMedium)
+            Text("Pilih operator untuk melihat voucher atau kartu perdana yang tersedia.",
+                style = MaterialTheme.typography.bodySmall, color = Color(0xFF64748B))''',
+    "voucher dan perdana mulai rapat dari atas"
+)
+
+replace_once(
+'''                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text("Belum ada laporan transaksi.")
+                    }''',
+'''                    Column(
+                        Modifier.fillMaxWidth().padding(top = 4.dp),
+                        horizontalAlignment = Alignment.Start,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        ElevatedCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(18.dp),
+                            colors = CardDefaults.elevatedCardColors(
+                                containerColor = Color(0xFFEAF2FF)
+                            )
+                        ) {
+                            Row(
+                                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Text("📊", style = MaterialTheme.typography.headlineMedium)
+                                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text("Belum ada laporan", fontWeight = FontWeight.Bold,
+                                        color = Color(0xFF17345F))
+                                    Text("Laporan harian akan muncul otomatis setelah transaksi dicatat.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = Color(0xFF52647D))
+                                }
+                            }
+                        }
+                    }''',
+    "laporan kosong pindah ke atas dan rapikan"
+)
+
+replace_once(
+'''        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(horizontal = 12.dp)
+        ) {''',
+'''        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(start = 12.dp, end = 12.dp, top = 0.dp, bottom = 4.dp)
+        ) {''',
+    "riwayat rapat tepat di bawah header"
+)
+
+replace_once(
+'''        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            OutlinedTextField(''',
+'''        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(top = 0.dp)
+        ) {
+            OutlinedTextField(''',
+    "aksesori mulai tepat di bawah header"
+)
+
+replace_once(
+'''        Column(Modifier.fillMaxSize().padding(innerPadding).padding(16.dp)) {''',
+'''        Column(
+            Modifier.fillMaxSize().padding(innerPadding)
+                .padding(start = 12.dp, end = 12.dp, top = 2.dp, bottom = 4.dp)
+        ) {''',
+    "laporan rapat ke atas"
+)
+
+# Perjelas subtitle header stok aksesori agar tetap terbaca di latar navy.
+replace_once(
+'''                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color(0xFF102B59),''',
+'''                            color = Color(0xFFE4EEFF)
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color(0xFF102B59),''',
+    "kontras subtitle header aksesori"
+)
+
+source.write_text(code, encoding="utf-8")
+print("PATCH_USWAH_CONTENT_TOP_ALL_SCREENS_SUCCESS")
