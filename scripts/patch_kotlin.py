@@ -1236,3 +1236,236 @@ replace_once(
                             )''',
     "kaligrafi utama Al-Insyirah ayat 6 di dashboard"
 )
+
+
+# Dashboard beranda sesuai mockup yang disepakati.
+replace_once(
+'''                TabUtama.KASIR -> KasirScreen(
+                    daftarTarif = daftarTarif,
+                    daftarAksesori = daftarAksesori,
+                    onSimpanTransaksi =''',
+'''                TabUtama.KASIR -> KasirScreen(
+                    daftarTarif = daftarTarif,
+                    daftarAksesori = daftarAksesori,
+                    riwayat = riwayatTransaksi,
+                    onNavigateTab = { tabAktif = it },
+                    onSimpanTransaksi =''',
+    "hubungkan dashboard ke data transaksi"
+)
+
+replace_once(
+'''fun KasirScreen(
+    daftarTarif: Map<KategoriTarif, List<RentangAdminUi>>,
+    daftarAksesori: List<ProdukAksesoriUi>,
+    onSimpanTransaksi: (TransaksiKasir, Int?, Int) -> Unit
+) {''',
+'''fun KasirScreen(
+    daftarTarif: Map<KategoriTarif, List<RentangAdminUi>>,
+    daftarAksesori: List<ProdukAksesoriUi>,
+    riwayat: List<TransaksiKasir>,
+    onNavigateTab: (TabUtama) -> Unit,
+    onSimpanTransaksi: (TransaksiKasir, Int?, Int) -> Unit
+) {
+    var tampilkanBeranda by remember { mutableStateOf(true) }''',
+    "state dan data dashboard"
+)
+
+replace_once(
+'''    Scaffold(
+        topBar = {
+            TopAppBar(''',
+'''    if (tampilkanBeranda) {
+        DashboardUswah(
+            riwayat = riwayat,
+            onPilihLayanan = { layanan ->
+                layananDipilih = layanan
+                aplikasiDipilih = when (layanan) {
+                    JenisLayanan.TOP_UP_EWALLET -> daftarEwallet.first()
+                    JenisLayanan.TRANSFER_BANK -> daftarBank.first()
+                    JenisLayanan.TARIK_TUNAI -> daftarSumberTarikTunai.first()
+                    JenisLayanan.PULSA, JenisLayanan.TOKEN -> "Bukalapak"
+                    JenisLayanan.AKSESORI -> aplikasiDipilih
+                }
+                tampilkanBeranda = false
+            },
+            onRiwayat = { onNavigateTab(TabUtama.RIWAYAT) },
+            onLaporan = { onNavigateTab(TabUtama.TARIF) }
+        )
+        return
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(''',
+    "tampilkan beranda sebelum form kasir"
+)
+
+replace_once(
+'''@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun KasirScreen(''',
+'''@Composable
+fun DashboardUswah(
+    riwayat: List<TransaksiKasir>,
+    onPilihLayanan: (JenisLayanan) -> Unit,
+    onRiwayat: () -> Unit,
+    onLaporan: () -> Unit
+) {
+    val hariIni = SimpleDateFormat("dd/MM/yyyy", Locale("in", "ID")).format(Date())
+    val transaksiHariIni = riwayat.filter { it.waktu.startsWith(hariIni) }
+    val profitHariIni = transaksiHariIni.sumOf { it.biayaAdminAtauLaba }
+    val menu = listOf(
+        Triple("Pulsa & Paket", "📱", JenisLayanan.PULSA),
+        Triple("Top Up E-Wallet", "💳", JenisLayanan.TOP_UP_EWALLET),
+        Triple("Tarik Tunai", "💵", JenisLayanan.TARIK_TUNAI),
+        Triple("Token PLN", "⚡", JenisLayanan.TOKEN),
+        Triple("Aksesori", "🎧", JenisLayanan.AKSESORI),
+        Triple("Transfer Bank", "🏦", JenisLayanan.TRANSFER_BANK)
+    )
+    Column(
+        modifier = Modifier.fillMaxSize().background(Color(0xFFF3F7FF))
+            .verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(15.dp)
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(25.dp),
+            color = Color(0xFF102B59), shadowElevation = 5.dp
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 18.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                Text("☾     ✦     🕌     ✦     ☾", color = Color(0xFFFFDFA0), style = MaterialTheme.typography.titleMedium)
+                Text("✦  QS. AL-INSYIRAH : 6  ✦", color = Color(0xFFFFDFA0),
+                    style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                Text("إِنَّ مَعَ الْعُسْرِ يُسْرًا", color = Color(0xFFFFD66B),
+                    style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold,
+                    fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                Surface(modifier = Modifier.size(width = 72.dp, height = 1.dp), color = Color(0xFFB99552)) {}
+                Text("Sesungguhnya bersama kesulitan ada kemudahan.",
+                    color = Color(0xFFE5EEFF), style = MaterialTheme.typography.bodySmall,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                Text("UswahKasir", color = Color.White, style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.ExtraBold)
+                Text("Pelayanan ramah • Transaksi lancar • Rezeki bertambah",
+                    color = Color(0xFFD6E4FF), style = MaterialTheme.typography.labelSmall,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            }
+        }
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text("Selamat bekerja 👋", style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.ExtraBold, color = Color(0xFF17345F))
+                Text("Semoga hari ini lancar dan berkah", style = MaterialTheme.typography.bodySmall,
+                    color = Color(0xFF64748B))
+            }
+            Surface(shape = RoundedCornerShape(50), color = Color(0xFFE2EDFF)) {
+                Text(hariIni, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    color = Color(0xFF2457A6), style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold)
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(11.dp), modifier = Modifier.fillMaxWidth()) {
+            ElevatedCard(modifier = Modifier.weight(1f), shape = RoundedCornerShape(19.dp),
+                colors = CardDefaults.elevatedCardColors(containerColor = Color(0xFFE5F0FF))) {
+                Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text("🧾  Transaksi Hari Ini", color = Color(0xFF315B91), style = MaterialTheme.typography.labelMedium)
+                    Text(transaksiHariIni.size.toString(), color = Color(0xFF1557B8),
+                        style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
+                    Text("transaksi tersimpan", color = Color(0xFF64748B), style = MaterialTheme.typography.labelSmall)
+                }
+            }
+            ElevatedCard(modifier = Modifier.weight(1f), shape = RoundedCornerShape(19.dp),
+                colors = CardDefaults.elevatedCardColors(containerColor = Color(0xFFE0F7EF))) {
+                Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text("💰  Profit Hari Ini", color = Color(0xFF26745F), style = MaterialTheme.typography.labelMedium)
+                    Text(formatRupiah(profitHariIni), color = Color(0xFF07836D),
+                        style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                    Text("akumulasi admin & laba", color = Color(0xFF548477), style = MaterialTheme.typography.labelSmall)
+                }
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Text("Menu Layanan", style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.ExtraBold, color = Color(0xFF17345F), modifier = Modifier.weight(1f))
+            Text("Pilih untuk mulai", style = MaterialTheme.typography.labelSmall, color = Color(0xFF718096))
+        }
+        menu.chunked(3).forEach { baris ->
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                baris.forEach { item ->
+                    val warna = when (menu.indexOf(item)) {
+                        0 -> Color(0xFFE5EEFF)
+                        1 -> Color(0xFFDDF7F1)
+                        2 -> Color(0xFFFFF1D6)
+                        3 -> Color(0xFFFFE8E8)
+                        4 -> Color(0xFFEDE7FF)
+                        else -> Color(0xFFE2F3FA)
+                    }
+                    ElevatedCard(
+                        onClick = { onPilihLayanan(item.third) },
+                        modifier = Modifier.weight(1f).height(105.dp),
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.elevatedCardColors(containerColor = warna)
+                    ) {
+                        Column(Modifier.fillMaxSize().padding(8.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center) {
+                            Text(item.second, style = MaterialTheme.typography.headlineSmall)
+                            Text(item.first, color = Color(0xFF243B5A),
+                                style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        }
+                    }
+                }
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Text("Aktivitas Transaksi Terbaru", style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.ExtraBold, color = Color(0xFF17345F), modifier = Modifier.weight(1f))
+            TextButton(onClick = onRiwayat) { Text("Lihat Semua") }
+        }
+        ElevatedCard(shape = RoundedCornerShape(19.dp),
+            colors = CardDefaults.elevatedCardColors(containerColor = Color.White)) {
+            Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (riwayat.isEmpty()) {
+                    Text("Belum ada transaksi. Mulai dari menu layanan di atas ya!",
+                        color = Color(0xFF718096), style = MaterialTheme.typography.bodySmall)
+                } else {
+                    riwayat.take(3).forEachIndexed { index, trx ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Surface(shape = CircleShape, color = Color(0xFFE7F0FF), modifier = Modifier.size(38.dp)) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Text("✓", color = Color(0xFF1769E0), fontWeight = FontWeight.Bold)
+                                }
+                            }
+                            Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                                Text(trx.layanan, color = Color(0xFF243B5A), fontWeight = FontWeight.Bold,
+                                    style = MaterialTheme.typography.bodyMedium)
+                                Text(trx.detail + " • " + trx.waktu, color = Color(0xFF718096),
+                                    style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                            }
+                            Text(formatRupiah(trx.totalBayar), color = Color(0xFF07836D),
+                                style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                        }
+                        if (index != riwayat.take(3).lastIndex) HorizontalDivider(color = Color(0xFFE8EEF7))
+                    }
+                }
+            }
+        }
+        OutlinedButton(onClick = onLaporan, modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(14.dp)) {
+            Text("📊  Buka Laporan & Pengaturan Tarif")
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun KasirScreen(''',
+    "dashboard beranda UswahKasir"
+)
+
+source.write_text(code, encoding="utf-8")
+print("PATCH_USWAH_DASHBOARD_MOCKUP_SUCCESS")
