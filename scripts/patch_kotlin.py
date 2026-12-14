@@ -2274,3 +2274,8 @@ fun EditVoucherPerdanaScreen(onBack: () -> Unit) {
 fun DashboardUswah(''',
 "buat layar katalog operator dan form edit stok"
 )
+
+
+# Persist all patches, including Voucher and Kartu Perdana additions above.
+source.write_text(code, encoding="utf-8")
+print("PATCH_USWAH_VOUCHER_PERDANA_SUCCESS")
