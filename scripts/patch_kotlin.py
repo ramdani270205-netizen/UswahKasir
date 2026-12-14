@@ -4,7 +4,21 @@ import sys
 source = Path(sys.argv[1]) / "app/src/main/java/com/uswahkasir/MainActivity.kt"
 code = source.read_text(encoding="utf-8")
 
-def # Reverted experimental layout patch: header voucher navy dan rapat ke atas
+def replace_once(old, new, label):
+    global code
+    count = code.count(old)
+    if count == 0 and label in {
+        "header voucher navy dan rapat ke atas",
+        "rapatkan konten laporan ke atas",
+        "header laporan navy dan teks putih",
+        "tampilan kosong riwayat lebih menarik",
+        "tampilan kosong laporan lebih menarik"
+    }:
+        print(f"Lewati patch tampilan {label}: struktur sumber berbeda, lanjut patch lain.")
+        return
+    if count != 1:
+        raise SystemExit(f"Patch {label} gagal: ditemukan {count} bagian, harus tepat 1.")
+    code = code.replace(old, new, 1)
 
 replace_once(
     '            MaterialTheme(colorScheme = lightColorScheme()) {',
