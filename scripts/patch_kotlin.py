@@ -1687,3 +1687,16 @@ fun TarifAdminScreen(''',
 
 source.write_text(code, encoding="utf-8")
 print("PATCH_USWAH_DASHBOARD_MOCKUP_SUCCESS")
+
+
+# Android system Back from an opened service form returns to the home dashboard.
+replace_once(
+    'import androidx.compose.foundation.background',
+    'import androidx.activity.compose.BackHandler\\nimport androidx.compose.foundation.background',
+    "import Android BackHandler"
+)
+replace_once(
+    '    var tampilkanBeranda by remember { mutableStateOf(true) }',
+    '    var tampilkanBeranda by remember { mutableStateOf(true) }\\n    BackHandler(enabled = !tampilkanBeranda) { tampilkanBeranda = true }',
+    "tombol Back HP kembali ke Beranda"
+)
