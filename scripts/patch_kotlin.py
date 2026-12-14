@@ -2153,7 +2153,17 @@ fun KatalogOperatorScreen(jenis: String, onBack: () -> Unit) {
         Triple("Tri", "3", Color(0xFF512DA8)),
         Triple("Smartfren", "SF", Color(0xFFD32F2F))
     )
-    val kuota = listOf("1 GB", "2 GB", "3 GB", "5 GB", "7 GB", "10 GB", "15 GB", "20 GB", "25 GB", "30 GB")
+    val context = LocalContext.current
+    val produkTersedia = remember(jenis) {
+        val raw = context.getSharedPreferences("uswah_produk", android.content.Context.MODE_PRIVATE)
+            .getString("produk", "[]") ?: "[]"
+        runCatching {
+            val arr = org.json.JSONArray(raw)
+            (0 until arr.length()).map { arr.getJSONObject(it) }
+                .filter { it.optString("jenis") == jenis && it.optInt("stok") > 0 }
+        }.getOrDefault(emptyList())
+    }
+    val kuota = produkTersedia.map { it.optString("kuota").ifBlank { it.optString("nama") } }.distinct()
     var dipilih by remember { mutableStateOf<String?>(null) }
     var kuotaDipilih by remember { mutableStateOf<String?>(null) }
     Scaffold(topBar = {
@@ -2187,13 +2197,18 @@ fun KatalogOperatorScreen(jenis: String, onBack: () -> Unit) {
                 HorizontalDivider()
                 Text(dipilih + " • Pilihan Kuota", fontWeight = FontWeight.ExtraBold,
                     style = MaterialTheme.typography.titleMedium, color = Color(0xFF17345F))
-                Text("Contoh layout. Daftar paket akhir akan mengikuti stok yang diatur.",
+                Text("Paket yang tampil hanya produk dengan stok tersedia.",
                     style = MaterialTheme.typography.bodySmall, color = Color(0xFF64748B))
-                kuota.chunked(2).forEach { baris ->
+                val paketOperator = produkTersedia.filter { it.optString("operator") == dipilih }
+                if (paketOperator.isEmpty()) {
+                    Text("Belum ada stok " + jenis.lowercase() + " untuk " + dipilih + ".")
+                }
+                paketOperator.chunked(2).forEach { baris ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        baris.forEach { q ->
+                        baris.forEach { item ->
+                            val q = item.optString("kuota").ifBlank { item.optString("nama") }
                             FilterChip(selected = kuotaDipilih == q, onClick = { kuotaDipilih = q },
-                                label = { Text(q) }, modifier = Modifier.weight(1f))
+                                label = { Text(q + " • " + item.optInt("stok")) }, modifier = Modifier.weight(1f))
                         }
                     }
                 }
@@ -2219,6 +2234,15 @@ fun EditVoucherPerdanaScreen(onBack: () -> Unit) {
     var modal by remember { mutableStateOf("") }
     var jual by remember { mutableStateOf("") }
     var stok by remember { mutableStateOf("") }
+    val context = LocalContext.current
+    var daftarProduk by remember {
+        mutableStateOf(runCatching {
+            val raw = context.getSharedPreferences("uswah_produk", android.content.Context.MODE_PRIVATE)
+                .getString("produk", "[]") ?: "[]"
+            val arr = org.json.JSONArray(raw)
+            (0 until arr.length()).map { arr.getJSONObject(it) }
+        }.getOrDefault(emptyList()))
+    }
     Scaffold(topBar = {
         TopAppBar(title = { Text("Edit Voucher & Perdana", fontWeight = FontWeight.Bold) },
             navigationIcon = { TextButton(onClick = onBack) { Text("‹ Kembali") } })
@@ -2231,12 +2255,23 @@ fun EditVoucherPerdanaScreen(onBack: () -> Unit) {
             Text("Kelola nama produk, operator, harga modal, harga jual, dan stok.",
                 style = MaterialTheme.typography.bodySmall, color = Color(0xFF64748B))
             Button(onClick = { showForm = true }, modifier = Modifier.fillMaxWidth()) { Text("+ Tambah " + tab) }
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            val produkTab = daftarProduk.filter { it.optString("jenis") == tab }
+            if (produkTab.isEmpty()) {
+                Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("📦", style = MaterialTheme.typography.displaySmall)
                     Text("Belum ada " + tab.lowercase() + ".", fontWeight = FontWeight.Bold)
                     Text("Produk yang ditambahkan akan tampil di daftar stok.",
                         style = MaterialTheme.typography.bodySmall, color = Color(0xFF64748B))
+                }
+            } else {
+                produkTab.forEach { p ->
+                    ElevatedCard(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(p.optString("nama"), fontWeight = FontWeight.Bold)
+                            Text(p.optString("operator") + " • " + p.optString("kuota"))
+                            Text("Modal Rp" + p.optString("modal") + " | Jual Rp" + p.optString("jual") + " | Stok " + p.optInt("stok"))
+                        }
+                    }
                 }
             }
         }
@@ -2264,7 +2299,22 @@ fun EditVoucherPerdanaScreen(onBack: () -> Unit) {
                     OutlinedTextField(value = stok, onValueChange = { stok = it.filter(Char::isDigit) }, label = { Text("Stok Awal") })
                 }
             },
-            confirmButton = { TextButton(onClick = { showForm = false }) { Text("Simpan") } },
+            confirmButton = { TextButton(onClick = {
+                if (nama.isNotBlank() && jual.isNotBlank() && modal.isNotBlank() && stok.isNotBlank()) {
+                    val item = org.json.JSONObject().apply {
+                        put("jenis", tab); put("operator", operator); put("nama", nama)
+                        put("kuota", kuota.ifBlank { nama }); put("modal", modal); put("jual", jual)
+                        put("stok", stok.toIntOrNull() ?: 0)
+                    }
+                    daftarProduk = daftarProduk + item
+                    val arr = org.json.JSONArray()
+                    daftarProduk.forEach { arr.put(it) }
+                    context.getSharedPreferences("uswah_produk", android.content.Context.MODE_PRIVATE)
+                        .edit().putString("produk", arr.toString()).apply()
+                    nama = ""; kuota = ""; modal = ""; jual = ""; stok = ""
+                    showForm = false
+                }
+            }) { Text("Simpan") } },
             dismissButton = { TextButton(onClick = { showForm = false }) { Text("Batal") } }
         )
     }
@@ -2290,7 +2340,7 @@ code = code.replace(
 # Move Edit Stok out of the dashboard and into the bottom navigation.
 replace_once(
     '    STOK("Aksesori", Icons.Outlined.Inventory2),\n    TARIF("Laporan", Icons.Outlined.Assessment)',
-    '    STOK("Aksesori", Icons.Outlined.Inventory2),\n    EDIT_STOK("Edit Stok", Icons.Outlined.Edit),\n    TARIF("Laporan", Icons.Outlined.Assessment)',
+    '    STOK("Aksesori", Icons.Outlined.Inventory2),\n    EDIT_STOK("Voucher & Perdana", Icons.Outlined.Edit),\n    TARIF("Laporan", Icons.Outlined.Assessment)',
     "tab Edit Stok di antara Aksesori dan Laporan"
 )
 replace_once(
