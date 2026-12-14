@@ -766,3 +766,12 @@ replace_once(
 )
 source.write_text(code, encoding="utf-8")
 print("PATCH_USWAH_IMPORTS_SUCCESS")
+
+# Tampilkan tanggal lengkap agar arsip transaksi jangka panjang mudah ditelusuri.
+replace_once(
+    'val waktu = SimpleDateFormat("HH:mm", Locale("in", "ID")).format(Date())',
+    'val waktu = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale("in", "ID")).format(Date())',
+    'tanggal dan jam transaksi'
+)
+source.write_text(code, encoding="utf-8")
+print("PATCH_USWAH_TRANSACTION_TIMESTAMP_SUCCESS")
