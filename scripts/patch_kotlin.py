@@ -2846,16 +2846,16 @@ replace_once(
     "kaligrafi menu riwayat"
 )
 replace_once(
-    '''            Text(
-                text = "${daftarBarang.size} produk • $jumlahStokMenipis stok menipis/habis",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )''',
-    '''            Text(
-                text = "${daftarBarang.size} produk • $jumlahStokMenipis stok menipis/habis",
-                style = MaterialTheme.typography.bodySmall,
-                color = Color.White
-            )''',
+    '''                        Text(
+                            text = "${daftarBarang.size} produk • $jumlahStokMenipis stok menipis/habis",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )''',
+    '''                        Text(
+                            text = "${daftarBarang.size} produk • $jumlahStokMenipis stok menipis/habis",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color.White
+                        )''',
     "putihkan tulisan jumlah produk dan stok aksesori"
 )
 replace_once(
