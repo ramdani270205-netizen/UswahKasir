@@ -1041,8 +1041,8 @@ replace_once(
 
 
 # FIX #48: Replace the actual Kasir service dropdown with visible tappable service cards.
-start = code.index('            ExposedDropdownMenuBox(\\n                expanded = expandedLayanan,')
-end = code.index('\\n\\n            if (layananDipilih != JenisLayanan.AKSESORI)', start)
+start = code.index("            ExposedDropdownMenuBox(" + chr(10) + "                expanded = expandedLayanan,")
+end = code.index(chr(10) + chr(10) + "            if (layananDipilih != JenisLayanan.AKSESORI)", start)
 service_buttons = '''            Text(
                 "Pilih Layanan Kasir",
                 style = MaterialTheme.typography.titleMedium,
