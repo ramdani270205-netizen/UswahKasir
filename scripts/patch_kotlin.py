@@ -1561,8 +1561,8 @@ replace_once(
     "ubah tab Tarif Adm menjadi Laporan"
 )
 replace_once(
-    '                TabUtama.TARIF -> TarifAdminScreen(\\n                    daftarPerKategori = daftarTarif\\n                )',
-    '                TabUtama.TARIF -> LaporanHarianScreen(\\n                    riwayat = riwayatTransaksi,\\n                    daftarPerKategori = daftarTarif\\n                )',
+    '                TabUtama.TARIF -> TarifAdminScreen(\n                    daftarPerKategori = daftarTarif\n                )',
+    '                TabUtama.TARIF -> LaporanHarianScreen(\n                    riwayat = riwayatTransaksi,\n                    daftarPerKategori = daftarTarif\n                )',
     "hubungkan tab laporan harian"
 )
 replace_once(
