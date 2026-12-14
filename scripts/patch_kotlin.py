@@ -3080,5 +3080,162 @@ replace_once(
 "penutup kolom header laporan"
 )
 
+
+# Simpan tarif admin agar perubahan tidak hilang saat aplikasi ditutup.
+old_tarif_state = '''    val daftarTarif = remember {
+        mutableStateMapOf<KategoriTarif, List<RentangAdminUi>>().apply {
+            KategoriTarif.entries.forEach { put(it, presetTarifUswahCell(it)) }
+        }
+    }
+
+    val context = LocalContext.current
+'''
+new_tarif_state = '''    val context = LocalContext.current
+    val daftarTarif = remember {
+        mutableStateMapOf<KategoriTarif, List<RentangAdminUi>>().apply {
+            val prefs = context.getSharedPreferences(PREFS_USWAH, Context.MODE_PRIVATE)
+            KategoriTarif.entries.forEach { kategori ->
+                val raw = prefs.getString("tarif_${kategori.name}", null)
+                val data = if (raw == null) {
+                    presetTarifUswahCell(kategori)
+                } else {
+                    runCatching {
+                        val arr = JSONArray(raw)
+                        List(arr.length()) { index ->
+                            arr.getJSONObject(index).let { item ->
+                                RentangAdminUi(
+                                    item.getInt("id"),
+                                    item.getLong("min"),
+                                    item.getLong("max"),
+                                    item.getLong("admin")
+                                )
+                            }
+                        }
+                    }.getOrElse { presetTarifUswahCell(kategori) }
+                }
+                put(kategori, data)
+            }
+        }
+    }
+'''
+if old_tarif_state not in code:
+    raise SystemExit("Patch penyimpanan tarif gagal: bagian state tarif tidak ditemukan.")
+code = code.replace(old_tarif_state, new_tarif_state, 1)
+
+old_riwayat_effect = '''    LaunchedEffect(riwayatTransaksi) { simpanRiwayat(context, riwayatTransaksi) }
+'''
+new_riwayat_effect = '''    LaunchedEffect(riwayatTransaksi) { simpanRiwayat(context, riwayatTransaksi) }
+    LaunchedEffect(daftarTarif.toMap()) {
+        val editor = context.getSharedPreferences(PREFS_USWAH, Context.MODE_PRIVATE).edit()
+        KategoriTarif.entries.forEach { kategori ->
+            val array = JSONArray()
+            daftarTarif[kategori].orEmpty().forEach { rentang ->
+                array.put(JSONObject().apply {
+                    put("id", rentang.id)
+                    put("min", rentang.minNominal)
+                    put("max", rentang.maxNominal)
+                    put("admin", rentang.biayaAdmin)
+                })
+            }
+            editor.putString("tarif_${kategori.name}", array.toString())
+        }
+        editor.apply()
+    }
+'''
+if old_riwayat_effect not in code:
+    raise SystemExit("Patch penyimpanan tarif gagal: titik LaunchedEffect riwayat tidak ditemukan.")
+code = code.replace(old_riwayat_effect, new_riwayat_effect, 1)
+
+# Banner kaligrafi yang terisi rapi, konsisten, dan tidak menyisakan bidang biru kosong.
+header_start = code.find("@Composable\nprivate fun HeaderAyatMenu() {")
+if header_start < 0:
+    raise SystemExit("Patch banner gagal: HeaderAyatMenu tidak ditemukan.")
+header_end = code.find("\n\n@OptIn", header_start)
+if header_end < 0:
+    raise SystemExit("Patch banner gagal: batas HeaderAyatMenu tidak ditemukan.")
+new_header = '''@Composable
+private fun HeaderAyatMenu() {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(bottomStart = 22.dp, bottomEnd = 22.dp),
+        color = Color(0xFF102B59),
+        shadowElevation = 4.dp
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 154.dp)
+                .padding(horizontal = 16.dp, vertical = 13.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            Text(
+                "✦  ۞  ✦  ۞  ✦",
+                color = Color(0xFFFFDFA0),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                "QS. AL-INSYIRAH : 6",
+                color = Color(0xFFFFDFA0),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                "إِنَّ مَعَ الْعُسْرِ يُسْرًا",
+                color = Color(0xFFFFD66B),
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+                fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+            Text(
+                "Sesungguhnya bersama kesulitan ada kemudahan.",
+                color = Color(0xFFE5EEFF),
+                style = MaterialTheme.typography.bodySmall,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+            Text(
+                "۞  ✦  ۞",
+                color = Color(0xFFFFDFA0),
+                style = MaterialTheme.typography.labelSmall
+            )
+        }
+    }
+}'''
+code = code[:header_start] + new_header + code[header_end:]
+
+# Samakan banner pada halaman pengaturan tarif yang dibuka dari laporan.
+tarif_start = code.find("fun TarifAdminScreen(")
+if tarif_start >= 0:
+    tail = code[tarif_start:]
+    old_top = '''    Scaffold(
+        topBar = {
+            TopAppBar(
+'''
+    new_top = '''    Scaffold(
+        topBar = {
+            Column {
+                HeaderAyatMenu()
+                TopAppBar(
+'''
+    if old_top not in tail:
+        raise SystemExit("Patch banner tarif gagal: TopAppBar pengaturan tarif tidak ditemukan.")
+    tail = tail.replace(old_top, new_top, 1)
+    old_close = '''            )
+        },
+        floatingActionButton = {
+'''
+    new_close = '''                )
+            }
+        },
+        floatingActionButton = {
+'''
+    if old_close not in tail:
+        raise SystemExit("Patch banner tarif gagal: penutup TopAppBar pengaturan tarif tidak ditemukan.")
+    tail = tail.replace(old_close, new_close, 1)
+    code = code[:tarif_start] + tail
+
+
 source.write_text(code, encoding="utf-8")
 print("PATCH_USWAH_KALIGRAFI_FULL_VISIBLE_SUCCESS")
