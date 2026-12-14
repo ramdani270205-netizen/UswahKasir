@@ -1,6 +1,16 @@
 from pathlib import Path
 import sys
 
+source = Path(sys.argv[1]) / "app/src/main/java/com/uswahkasir/MainActivity.kt"
+code = source.read_text(encoding="utf-8")
+
+def replace_once(old, new, label):
+    global code
+    count = code.count(old)
+    if count != 1:
+        raise SystemExit(f"Patch {label} gagal: ditemukan {count} bagian, harus tepat 1.")
+    code = code.replace(old, new, 1)
+
 replace_once(
     'import androidx.compose.ui.graphics.vector.ImageVector',
     'import androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.graphics.vector.ImageVector',
@@ -26,16 +36,6 @@ replace_once(
             ) {''',
     "tema biru modern dan aksen warna"
 )
-
-source = Path(sys.argv[1]) / "app/src/main/java/com/uswahkasir/MainActivity.kt"
-code = source.read_text(encoding="utf-8")
-
-def replace_once(old, new, label):
-    global code
-    count = code.count(old)
-    if count != 1:
-        raise SystemExit(f"Patch {label} gagal: ditemukan {count} bagian, harus tepat 1.")
-    code = code.replace(old, new, 1)
 
 replace_once(
     '    PULSA_TOKEN("Pulsa & Token"),',
